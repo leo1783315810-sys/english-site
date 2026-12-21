@@ -329,6 +329,7 @@ a.ci-value:hover{color:var(--gold-light)}
 .filter-btn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
 
 .prod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.prod-loading{margin:34px 0 0;color:var(--muted);font-size:15px;text-align:center}
 .prod{
   background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;
   display:flex;flex-direction:column;

@@ -26,10 +26,13 @@ collections:
       - { name: "title", label: "Product Name", widget: "string" }
       - { name: "category", label: "Category", widget: "select",
           options: ["3C Accessories", "Power Tools", "Outdoor & Camping", "Small Appliances", "General Merchandise", "Mixed Lots"] }
-      - { name: "grade", label: "Condition Grade", widget: "select", options: ["A", "B", "C"] }
-      - { name: "unit_cost", label: "Unit Cost (USD)", widget: "string", required: false }
-      - { name: "moq", label: "MOQ", widget: "string", required: false, default: "1 pallet" }
-      - { name: "image", label: "Product Image", widget: "image", required: false }
+      - { name: "grade", label: "Condition Grade", widget: "select", options: ["A", "B", "C", "Mixed"] }
+      - { name: "moq", label: "MOQ", widget: "string", default: "1 pallet" }
+      - { name: "status", label: "Status", widget: "select", options: ["In stock", "Restocking weekly", "On request", "Built on request"] }
+      - { name: "lead_time", label: "Lead Time", widget: "string", default: "7-10 days" }
+      - { name: "order", label: "Display Order (lower shows first)", widget: "number", default: 99, value_type: "int" }
+      - { name: "unit_cost", label: "Unit Cost (USD) - internal, not published", widget: "string", required: false }
+      - { name: "image", label: "Product Image (optional)", widget: "image", required: false }
       - { name: "summary", label: "Short Summary", widget: "text", required: false }
       - { name: "body", label: "Details", widget: "markdown", required: false }
 
