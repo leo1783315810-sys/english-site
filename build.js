@@ -10,7 +10,7 @@ const fs = require("fs");
 const path = require("path");
 
 const root = process.cwd();
-const SITE = "https://english-site-eop.pages.dev";
+const SITE = "https://damonsurplus.com";
 const BRAND = "Surplus Inventory China";
 
 const readDir = (rel) => {
