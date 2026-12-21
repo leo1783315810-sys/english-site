@@ -553,8 +553,85 @@ fs.writeFileSync(path.join(root, "sitemap.xml"), sitemap, "utf8");
 
 fs.writeFileSync(
   path.join(root, "robots.txt"),
-  `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`,
+  `# AI search crawlers - allowed, content may be quoted in AI answers
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+# AI training crawlers - not allowed
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+# Everything else
+User-agent: *
+Allow: /
+
+Sitemap: ${SITE}/sitemap.xml
+`,
   "utf8"
 );
+
+// ---------- llms.txt (AI / generative engine discovery) ----------
+
+const categories = [...new Set(products.map((p) => p.category))];
+
+const llms = `# Surplus Inventory China
+
+> B2B supplier of surplus, overstock, clearance and liquidation inventory held in China, and a China sourcing agency for overseas buyers. Main categories: 3C accessories (keyboards, mice, cables, chargers), power tools (electric screwdrivers, drills, grinders), outdoor and camping gear, small appliances, general merchandise, and mixed pallets.
+
+## Key facts
+
+- Minimum order: one pallet.
+- Payment: 100% payment before dispatch. No credit terms, no letters of credit, no open account, no payment against documents.
+- Every lot is graded (A / B / C / Mixed), photographed and inspected before dispatch.
+- Mixed pallets can be assembled from current warehouse stock to a target landed cost per unit.
+- Sourcing agency service: 5-10% of order value, or a flat project fee from USD 200.
+- Contact: WhatsApp / WeChat +86 186 7676 5341, email 1783315810@qq.com.
+- Languages: English and Chinese.
+
+## Core pages
+
+- [Home](${SITE}/): company overview, product categories, how buying works, FAQ.
+- [Products](${SITE}/products): current catalogue with MOQ, condition grade, lead time and availability.
+- [Articles](${SITE}/articles): buying guides on surplus inventory, overstock and clearance sourcing.
+
+## Product categories
+
+${categories.map((c) => `- ${c}`).join("\n")}
+
+## Articles
+
+${posts
+  .map((p) => `- [${p.title}](${p.url}): ${p.excerpt}`)
+  .join("\n")}
+`;
+
+fs.writeFileSync(path.join(root, "llms.txt"), llms, "utf8");
 
 console.log(`build done: ${products.length} products, ${posts.length} articles`);
