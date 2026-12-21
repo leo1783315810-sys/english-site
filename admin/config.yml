@@ -1,6 +1,10 @@
 backend:
-  name: git-gateway
+  name: github
+  repo: leo1783315810-sys/english-site
   branch: main
+  # OAuth endpoints are served by Cloudflare Pages Functions in /functions
+  base_url: https://english-site-eop.pages.dev
+  auth_endpoint: /auth
 
 # Where uploaded images are stored
 media_folder: "assets/uploads"
