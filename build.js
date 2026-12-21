@@ -1,13 +1,26 @@
-// Build step: turn the CMS-managed markdown files in content/products
-// into a single products.json the catalogue page can fetch.
+// Build step for Surplus Inventory China.
 // Runs on Cloudflare Pages as `node build.js`.
+//
+// 1. Parses CMS markdown in content/products and content/posts
+// 2. Writes products.json and posts.json for the dynamic catalogue / index
+// 3. Generates a static, SEO-ready HTML page per article under /articles
+// 4. Writes sitemap.xml and robots.txt
 
 const fs = require("fs");
 const path = require("path");
 
 const root = process.cwd();
-const srcDir = path.join(root, "content", "products");
-const outFile = path.join(root, "products.json");
+const SITE = "https://english-site-eop.pages.dev";
+const BRAND = "Surplus Inventory China";
+
+const readDir = (rel) => {
+  const dir = path.join(root, rel);
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith(".md"))
+    .map((f) => path.join(dir, f));
+};
 
 function unquote(raw) {
   const v = String(raw).trim();
@@ -26,7 +39,6 @@ function parse(file) {
   const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
   const data = { slug };
   let body = raw;
-
   if (match) {
     body = match[2] || "";
     for (const line of match[1].split(/\r?\n/)) {
@@ -34,8 +46,219 @@ function parse(file) {
       if (m) data[m[1]] = unquote(m[2]);
     }
   }
+  return { data, body: body.trim(), slug };
+}
 
-  return {
+const esc = (s) =>
+  String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+// ---------- tiny markdown renderer ----------
+
+function inline(s) {
+  return s
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[\s(])\*(?!\s)(.+?)\*(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>");
+}
+
+function renderMarkdown(md) {
+  const lines = md.replace(/\r/g, "").split("\n");
+  const out = [];
+  let i = 0;
+  let listType = null;
+  let table = [];
+
+  const closeList = () => {
+    if (listType) {
+      out.push(listType === "ul" ? "</ul>" : "</ol>");
+      listType = null;
+    }
+  };
+
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter((r) => !/^\|[\s\-:|]+\|$/.test(r.trim()));
+    if (rows.length) {
+      const cells = (r) =>
+        r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+      out.push("<div class=\"table-wrap\"><table>");
+      rows.forEach((r, idx) => {
+        const tag = idx === 0 ? "th" : "td";
+        out.push("<tr>" + cells(r).map((c) => `<${tag}>${inline(c)}</${tag}>`).join("") + "</tr>");
+      });
+      out.push("</table></div>");
+    }
+    table = [];
+  };
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    if (/^\|.*\|$/.test(trimmed)) {
+      closeList();
+      table.push(trimmed);
+      i++;
+      continue;
+    } else if (table.length) {
+      flushTable();
+    }
+
+    if (!trimmed) {
+      closeList();
+      i++;
+      continue;
+    }
+
+    const h = trimmed.match(/^(#{1,4})\s+(.*)$/);
+    if (h) {
+      closeList();
+      const level = h[1].length;
+      out.push(`<h${level}>${inline(h[2])}</h${level}>`);
+      i++;
+      continue;
+    }
+
+    const ul = trimmed.match(/^[-*]\s+(.*)$/);
+    if (ul) {
+      if (listType !== "ul") {
+        closeList();
+        out.push("<ul>");
+        listType = "ul";
+      }
+      out.push(`<li>${inline(ul[1])}</li>`);
+      i++;
+      continue;
+    }
+
+    const ol = trimmed.match(/^\d+\.\s+(.*)$/);
+    if (ol) {
+      if (listType !== "ol") {
+        closeList();
+        out.push("<ol>");
+        listType = "ol";
+      }
+      out.push(`<li>${inline(ol[1])}</li>`);
+      i++;
+      continue;
+    }
+
+    if (trimmed.startsWith(">")) {
+      closeList();
+      out.push(`<blockquote><p>${inline(trimmed.replace(/^>\s?/, ""))}</p></blockquote>`);
+      i++;
+      continue;
+    }
+
+    closeList();
+    const para = [trimmed];
+    i++;
+    while (i < lines.length) {
+      const next = lines[i].trim();
+      if (!next || /^(#{1,4}\s|[-*]\s|\d+\.\s|>|\|)/.test(next)) break;
+      para.push(next);
+      i++;
+    }
+    out.push(`<p>${inline(para.join(" "))}</p>`);
+  }
+
+  closeList();
+  flushTable();
+  return out.join("\n");
+}
+
+// ---------- shared chrome ----------
+
+const NAV = `
+<header class="site-header" id="header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/index.html">
+      <span class="brand-mark">S</span>
+      <span class="brand-text">SURPLUS<span class="dot">·</span>CHINA</span>
+    </a>
+    <nav class="nav">
+      <a href="/products.html">Catalogue</a>
+      <a href="/articles.html">Articles</a>
+      <a href="/index.html#sourcing">Sourcing</a>
+      <a href="/index.html#why">Why Us</a>
+      <a href="/index.html#process">Process</a>
+      <a href="/index.html#contact" class="nav-cta">Get Stock List</a>
+    </nav>
+  </div>
+</header>`;
+
+const FOOTER = `
+<footer class="site-footer">
+  <div class="wrap footer-top">
+    <div class="footer-brand">
+      <span class="brand-mark">S</span>
+      <div>
+        <strong>${BRAND}</strong>
+        <p>Surplus · Overstock · Clearance · End-of-line inventory</p>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <a href="/products.html">Product catalogue</a>
+      <a href="/articles.html">Buying guides</a>
+      <a href="/index.html#sourcing">China sourcing agency</a>
+      <a href="/index.html#sourcing">Inspection &amp; consolidation</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <a href="https://wa.me/8618676765341">+86 186 7676 5341</a>
+      <a href="mailto:1783315810@qq.com">1783315810@qq.com</a>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <p>© 2026 ${BRAND}. All rights reserved.</p>
+    <p>Factory-direct surplus sourcing · China</p>
+  </div>
+</footer>`;
+
+const QR = `
+<div class="qr-slot qr-left">
+  <div class="qr-card">
+    <img src="/assets/img/qr-wechat.png" alt="WeChat QR code — scan to add us">
+    <span>WeChat</span>
+  </div>
+</div>
+<div class="qr-slot qr-right">
+  <div class="qr-card">
+    <img src="/assets/img/qr-whatsapp.png" alt="WhatsApp QR code — scan to chat with us">
+    <span>WhatsApp</span>
+  </div>
+</div>`;
+
+function head({ title, desc, keywords, canonical, jsonld }) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+${keywords ? `<meta name="keywords" content="${esc(keywords)}">` : ""}
+<link rel="canonical" href="${canonical}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="${BRAND}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${canonical}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/style.css">
+${jsonld ? `<script type="application/ld+json">${jsonld}</script>` : ""}
+</head>`;
+}
+
+// ---------- products ----------
+
+const products = readDir("content/products")
+  .map((f) => parse(f))
+  .map(({ data, body, slug }) => ({
     slug,
     title: data.title || slug,
     category: data.category || "General Merchandise",
@@ -46,25 +269,292 @@ function parse(file) {
     summary: data.summary || "",
     order: Number(data.order) || 999,
     image: data.image || "",
-    body: body.trim(),
-  };
-}
-
-if (!fs.existsSync(srcDir)) {
-  console.error("No content/products directory found");
-  process.exit(1);
-}
-
-const products = fs
-  .readdirSync(srcDir)
-  .filter((f) => f.endsWith(".md"))
-  .map((f) => parse(path.join(srcDir, f)))
+    body,
+  }))
   .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
 
 fs.writeFileSync(
-  outFile,
+  path.join(root, "products.json"),
   JSON.stringify({ generated: new Date().toISOString(), count: products.length, products }, null, 2),
   "utf8"
 );
 
-console.log(`products.json written: ${products.length} items`);
+// ---------- posts ----------
+
+const posts = readDir("content/posts")
+  .map((f) => parse(f))
+  .map(({ data, body, slug }) => {
+    const date = data.date || "2026-12-21";
+    const urlSlug = data.slug || slug;
+    return {
+      slug: urlSlug,
+      file: slug,
+      title: data.title || urlSlug,
+      date: String(date).slice(0, 10),
+      excerpt: data.excerpt || "",
+      keywords: data.keywords || "",
+      body,
+      html: renderMarkdown(body),
+      url: `${SITE}/articles/${urlSlug}.html`,
+    };
+  })
+  .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+
+fs.writeFileSync(
+  path.join(root, "posts.json"),
+  JSON.stringify(
+    {
+      generated: new Date().toISOString(),
+      count: posts.length,
+      posts: posts.map((p) => ({
+        slug: p.slug,
+        title: p.title,
+        date: p.date,
+        excerpt: p.excerpt,
+        keywords: p.keywords,
+        url: `/articles/${p.slug}.html`,
+      })),
+    },
+    null,
+    2
+  ),
+  "utf8"
+);
+
+// ---------- article pages ----------
+
+const outDir = path.join(root, "articles");
+fs.mkdirSync(outDir, { recursive: true });
+
+const ORG_JSONLD = {
+  "@type": "Organization",
+  name: BRAND,
+  url: SITE,
+  description:
+    "Supplier of surplus, overstock and clearance inventory from China, and China sourcing agency for overseas buyers.",
+  contactPoint: {
+    "@type": "ContactPoint",
+    telephone: "+86-186-7676-5341",
+    contactType: "sales",
+    email: "1783315810@qq.com",
+    availableLanguage: ["English", "Chinese"],
+  },
+};
+
+posts.forEach((p, idx) => {
+  const related = posts.filter((x) => x.slug !== p.slug).slice(0, 3);
+  const jsonld = JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      ORG_JSONLD,
+      {
+        "@type": "Article",
+        headline: p.title,
+        description: p.excerpt,
+        datePublished: p.date,
+        dateModified: p.date,
+        inLanguage: "en",
+        mainEntityOfPage: p.url,
+        author: { "@type": "Organization", name: BRAND },
+        publisher: { "@type": "Organization", name: BRAND, url: SITE },
+        keywords: p.keywords,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/index.html` },
+          { "@type": "ListItem", position: 2, name: "Articles", item: `${SITE}/articles.html` },
+          { "@type": "ListItem", position: 3, name: p.title, item: p.url },
+        ],
+      },
+    ],
+  });
+
+  const page = `${head({
+    title: `${p.title} | ${BRAND}`,
+    desc: p.excerpt,
+    keywords: p.keywords,
+    canonical: p.url,
+    jsonld,
+  })}
+<body>
+
+${NAV}
+
+<main>
+
+  <section class="page-hero article-hero">
+    <div class="wrap">
+      <p class="crumb"><a href="/index.html">Home</a> / <a href="/articles.html">Articles</a></p>
+      <h1>${esc(p.title)}</h1>
+      <p>${esc(p.excerpt)}</p>
+      <p class="article-meta">Published ${esc(p.date)} · Buying guide</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap article-wrap">
+      <article class="article-body">
+${p.html}
+      </article>
+
+      <aside class="article-aside">
+        <div class="aside-card">
+          <h3>Looking for stock now?</h3>
+          <p>Browse current lots with grading, MOQ and lead times, or send us your sourcing list and get a quote with photos.</p>
+          <a class="btn btn-dark" href="/products.html">View catalogue<span class="arrow">→</span></a>
+          <a class="btn btn-ghost" href="/index.html#contact">Request a quote</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Keep reading</p>
+        <h2>More buying guides</h2>
+      </div>
+      <div class="post-grid">
+${related
+  .map(
+    (r) => `        <a class="post-card" href="/articles/${r.slug}.html">
+          <span class="post-date">${esc(r.date)}</span>
+          <h3>${esc(r.title)}</h3>
+          <p>${esc(r.excerpt)}</p>
+          <span class="post-more">Read →</span>
+        </a>`
+  )
+  .join("\n")}
+      </div>
+    </div>
+  </section>
+
+</main>
+
+${FOOTER}
+
+<script src="/assets/main.js"></script>
+${QR}
+</body>
+</html>
+`;
+
+  fs.writeFileSync(path.join(outDir, `${p.slug}.html`), page, "utf8");
+});
+
+// ---------- articles index ----------
+
+const indexPage = `${head({
+  title: `Buying Guides: Sourcing Surplus Inventory from China | ${BRAND}`,
+  desc:
+    "Practical buying guides for importers sourcing surplus, overstock and clearance stock from China: grading, MOQ, freight, inspection and payment terms.",
+  keywords:
+    "surplus inventory guides, buying from China guide, overstock sourcing tips, China wholesale advice, import China checklist",
+  canonical: `${SITE}/articles.html`,
+  jsonld: JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      ORG_JSONLD,
+      {
+        "@type": "CollectionPage",
+        name: "Buying guides",
+        url: `${SITE}/articles.html`,
+        description:
+          "Buying guides for importers sourcing surplus, overstock and clearance inventory from China.",
+        hasPart: posts.map((p) => ({
+          "@type": "Article",
+          headline: p.title,
+          url: p.url,
+          datePublished: p.date,
+        })),
+      },
+    ],
+  }),
+})}
+<body>
+
+${NAV}
+
+<main>
+
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="crumb"><a href="/index.html">Home</a> / Articles</p>
+      <h1>Buying guides</h1>
+      <p>How surplus inventory is graded, priced, inspected and shipped from China. Written for importers who buy by the pallet and by the container — no theory, just the numbers and the paperwork.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="post-grid">
+${posts
+  .map(
+    (p) => `        <a class="post-card" href="/articles/${p.slug}.html">
+          <span class="post-date">${esc(p.date)}</span>
+          <h3>${esc(p.title)}</h3>
+          <p>${esc(p.excerpt)}</p>
+          <span class="post-more">Read →</span>
+        </a>`
+  )
+  .join("\n")}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="wrap">
+      <div class="terms-band">
+        <div class="terms-text">
+          <h3>Ready to look at real stock?</h3>
+          <p>Every lot in the catalogue is graded, photographed and inspected before dispatch. Send us your target category and cost and we will quote with photos and a grading report.</p>
+        </div>
+        <div class="terms-fee">
+          <a class="btn btn-dark" href="/products.html">View catalogue<span class="arrow">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+${FOOTER}
+
+<script src="/assets/main.js"></script>
+${QR}
+</body>
+</html>
+`;
+
+fs.writeFileSync(path.join(root, "articles.html"), indexPage, "utf8");
+
+// ---------- sitemap + robots ----------
+
+const urls = [
+  { loc: `${SITE}/index.html`, pri: "1.0" },
+  { loc: `${SITE}/products.html`, pri: "0.9" },
+  { loc: `${SITE}/articles.html`, pri: "0.9" },
+  ...posts.map((p) => ({ loc: p.url, pri: "0.8" })),
+];
+
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls
+  .map(
+    (u) =>
+      `  <url><loc>${u.loc}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod><changefreq>weekly</changefreq><priority>${u.pri}</priority></url>`
+  )
+  .join("\n")}
+</urlset>
+`;
+
+fs.writeFileSync(path.join(root, "sitemap.xml"), sitemap, "utf8");
+
+fs.writeFileSync(
+  path.join(root, "robots.txt"),
+  `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`,
+  "utf8"
+);
+
+console.log(`build done: ${products.length} products, ${posts.length} articles`);
