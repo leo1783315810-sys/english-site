@@ -175,17 +175,17 @@ function renderMarkdown(md) {
 const NAV = `
 <header class="site-header" id="header">
   <div class="wrap header-inner">
-    <a class="brand" href="/index.html">
+    <a class="brand" href="/">
       <span class="brand-mark">S</span>
       <span class="brand-text">SURPLUS<span class="dot">·</span>CHINA</span>
     </a>
     <nav class="nav">
-      <a href="/products.html">Catalogue</a>
-      <a href="/articles.html">Articles</a>
-      <a href="/index.html#sourcing">Sourcing</a>
-      <a href="/index.html#why">Why Us</a>
-      <a href="/index.html#process">Process</a>
-      <a href="/index.html#contact" class="nav-cta">Get Stock List</a>
+      <a href="/products">Catalogue</a>
+      <a href="/articles">Articles</a>
+      <a href="/#sourcing">Sourcing</a>
+      <a href="/#why">Why Us</a>
+      <a href="/#process">Process</a>
+      <a href="/#contact" class="nav-cta">Get Stock List</a>
     </nav>
   </div>
 </header>`;
@@ -202,10 +202,10 @@ const FOOTER = `
     </div>
     <div class="footer-col">
       <h4>Services</h4>
-      <a href="/products.html">Product catalogue</a>
-      <a href="/articles.html">Buying guides</a>
-      <a href="/index.html#sourcing">China sourcing agency</a>
-      <a href="/index.html#sourcing">Inspection &amp; consolidation</a>
+      <a href="/products">Product catalogue</a>
+      <a href="/articles">Buying guides</a>
+      <a href="/#sourcing">China sourcing agency</a>
+      <a href="/#sourcing">Inspection &amp; consolidation</a>
     </div>
     <div class="footer-col">
       <h4>Contact</h4>
@@ -295,7 +295,7 @@ const posts = readDir("content/posts")
       keywords: data.keywords || "",
       body,
       html: renderMarkdown(body),
-      url: `${SITE}/articles/${urlSlug}.html`,
+      url: `${SITE}/articles/${urlSlug}`,
     };
   })
   .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
@@ -312,7 +312,7 @@ fs.writeFileSync(
         date: p.date,
         excerpt: p.excerpt,
         keywords: p.keywords,
-        url: `/articles/${p.slug}.html`,
+        url: `/articles/${p.slug}`,
       })),
     },
     null,
@@ -362,8 +362,8 @@ posts.forEach((p, idx) => {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/index.html` },
-          { "@type": "ListItem", position: 2, name: "Articles", item: `${SITE}/articles.html` },
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+          { "@type": "ListItem", position: 2, name: "Articles", item: `${SITE}/articles` },
           { "@type": "ListItem", position: 3, name: p.title, item: p.url },
         ],
       },
@@ -385,7 +385,7 @@ ${NAV}
 
   <section class="page-hero article-hero">
     <div class="wrap">
-      <p class="crumb"><a href="/index.html">Home</a> / <a href="/articles.html">Articles</a></p>
+      <p class="crumb"><a href="/">Home</a> / <a href="/articles">Articles</a></p>
       <h1>${esc(p.title)}</h1>
       <p>${esc(p.excerpt)}</p>
       <p class="article-meta">Published ${esc(p.date)} · Buying guide</p>
@@ -402,8 +402,8 @@ ${p.html}
         <div class="aside-card">
           <h3>Looking for stock now?</h3>
           <p>Browse current lots with grading, MOQ and lead times, or send us your sourcing list and get a quote with photos.</p>
-          <a class="btn btn-dark" href="/products.html">View catalogue<span class="arrow">→</span></a>
-          <a class="btn btn-ghost" href="/index.html#contact">Request a quote</a>
+          <a class="btn btn-dark" href="/products">View catalogue<span class="arrow">→</span></a>
+          <a class="btn btn-ghost" href="/#contact">Request a quote</a>
         </div>
       </aside>
     </div>
@@ -418,7 +418,7 @@ ${p.html}
       <div class="post-grid">
 ${related
   .map(
-    (r) => `        <a class="post-card" href="/articles/${r.slug}.html">
+    (r) => `        <a class="post-card" href="/articles/${r.slug}">
           <span class="post-date">${esc(r.date)}</span>
           <h3>${esc(r.title)}</h3>
           <p>${esc(r.excerpt)}</p>
@@ -451,7 +451,7 @@ const indexPage = `${head({
     "Practical buying guides for importers sourcing surplus, overstock and clearance stock from China: grading, MOQ, freight, inspection and payment terms.",
   keywords:
     "surplus inventory guides, buying from China guide, overstock sourcing tips, China wholesale advice, import China checklist",
-  canonical: `${SITE}/articles.html`,
+  canonical: `${SITE}/articles`,
   jsonld: JSON.stringify({
     "@context": "https://schema.org",
     "@graph": [
@@ -459,7 +459,7 @@ const indexPage = `${head({
       {
         "@type": "CollectionPage",
         name: "Buying guides",
-        url: `${SITE}/articles.html`,
+        url: `${SITE}/articles`,
         description:
           "Buying guides for importers sourcing surplus, overstock and clearance inventory from China.",
         hasPart: posts.map((p) => ({
@@ -480,7 +480,7 @@ ${NAV}
 
   <section class="page-hero">
     <div class="wrap">
-      <p class="crumb"><a href="/index.html">Home</a> / Articles</p>
+      <p class="crumb"><a href="/">Home</a> / Articles</p>
       <h1>Buying guides</h1>
       <p>How surplus inventory is graded, priced, inspected and shipped from China. Written for importers who buy by the pallet and by the container — no theory, just the numbers and the paperwork.</p>
     </div>
@@ -491,7 +491,7 @@ ${NAV}
       <div class="post-grid">
 ${posts
   .map(
-    (p) => `        <a class="post-card" href="/articles/${p.slug}.html">
+    (p) => `        <a class="post-card" href="/articles/${p.slug}">
           <span class="post-date">${esc(p.date)}</span>
           <h3>${esc(p.title)}</h3>
           <p>${esc(p.excerpt)}</p>
@@ -511,7 +511,7 @@ ${posts
           <p>Every lot in the catalogue is graded, photographed and inspected before dispatch. Send us your target category and cost and we will quote with photos and a grading report.</p>
         </div>
         <div class="terms-fee">
-          <a class="btn btn-dark" href="/products.html">View catalogue<span class="arrow">→</span></a>
+          <a class="btn btn-dark" href="/products">View catalogue<span class="arrow">→</span></a>
         </div>
       </div>
     </div>
@@ -532,9 +532,9 @@ fs.writeFileSync(path.join(root, "articles.html"), indexPage, "utf8");
 // ---------- sitemap + robots ----------
 
 const urls = [
-  { loc: `${SITE}/index.html`, pri: "1.0" },
-  { loc: `${SITE}/products.html`, pri: "0.9" },
-  { loc: `${SITE}/articles.html`, pri: "0.9" },
+  { loc: `${SITE}/`, pri: "1.0" },
+  { loc: `${SITE}/products`, pri: "0.9" },
+  { loc: `${SITE}/articles`, pri: "0.9" },
   ...posts.map((p) => ({ loc: p.url, pri: "0.8" })),
 ];
 
