@@ -43,4 +43,4 @@ Ask: **"Which models in this lot are discontinued?"**
 
 Accessory lots often hide a tail of old models that will never sell at your price. Knowing the split lets you price the lot honestly.
 
-<a href="products.html">See current 3C lots</a> or <a href="index.html#contact">send us a model list</a> to check availability.
+<a href="/products">See current 3C lots</a> or <a href="/#contact">send us a model list</a> to check availability.

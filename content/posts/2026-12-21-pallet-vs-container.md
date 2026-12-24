@@ -45,4 +45,4 @@ A 40HQ built from three or four categories spreads risk. It also means one slow 
 
 Ask for the CBM before you commit, not after packing. Freight is quoted on volume, and a badly stacked pallet can cost 30% more to ship than a well-built one.
 
-<a href="products.html">See what is in stock</a> or <a href="index.html#contact">ask us to build a pallet to your budget</a>.
+<a href="/products">See what is in stock</a> or <a href="/#contact">ask us to build a pallet to your budget</a>.

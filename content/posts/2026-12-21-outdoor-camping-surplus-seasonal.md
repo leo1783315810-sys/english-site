@@ -40,4 +40,4 @@ A pallet of chairs is bulky. Before you buy 3 CBM of off-season stock, know your
 - Grade A share: 75–90% (this category is usually overstock, not returns)
 - Lead time: 7–14 days
 
-<a href="products.html">Check outdoor lots</a> or <a href="index.html#contact">ask what is being cleared this month</a>.
+<a href="/products">Check outdoor lots</a> or <a href="/#contact">ask what is being cleared this month</a>.

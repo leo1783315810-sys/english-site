@@ -37,4 +37,4 @@ Not all surplus is equal. Some categories turn in weeks; others sit for a year. 
 
 If you cannot describe the customer who will buy the stock in one sentence, do not buy the lot. The margin is decided before the pallet arrives, not after.
 
-<a href="products.html">Browse categories</a> or <a href="index.html#contact">ask which lots are moving this month</a>.
+<a href="/products">Browse categories</a> or <a href="/#contact">ask which lots are moving this month</a>.

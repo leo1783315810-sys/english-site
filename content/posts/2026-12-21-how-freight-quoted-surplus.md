@@ -43,4 +43,4 @@ Run it for every lot before you compare prices. The cheapest pallet is often the
 - Consolidate small lots into one shipment to spread origin charges
 - Avoid shipping air: cartons with void space cost money
 
-<a href="index.html#contact">Ask for a full landed-cost breakdown</a> on any lot in the <a href="products.html">catalogue</a>.
+<a href="/#contact">Ask for a full landed-cost breakdown</a> on any lot in the <a href="/products">catalogue</a>.

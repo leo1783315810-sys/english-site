@@ -40,4 +40,4 @@ A sample carton typically runs USD 40–150 including express courier, depending
 
 If it checks out, move to one pallet. If it does not, you have lost a hundred dollars instead of five thousand.
 
-We send photos and a grading report with every quote, and we will send a sample carton before you commit to a lot. <a href="index.html#contact">Ask for one</a>.
+We send photos and a grading report with every quote, and we will send a sample carton before you commit to a lot. <a href="/#contact">Ask for one</a>.

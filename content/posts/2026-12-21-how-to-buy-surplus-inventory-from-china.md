@@ -52,4 +52,4 @@ That protects the supplier from stock disappearing while an invoice sits unpaid,
 
 Start with one pallet in a category you already understand. Test the margin in your own market, then scale to containers once you know what sells.
 
-If you want to see what is available now, browse the <a href="products.html">current catalogue</a> or <a href="index.html#contact">send us your sourcing list</a> and we will reply with real stock, real photos and a real price.
+If you want to see what is available now, browse the <a href="/products">current catalogue</a> or <a href="/#contact">send us your sourcing list</a> and we will reply with real stock, real photos and a real price.

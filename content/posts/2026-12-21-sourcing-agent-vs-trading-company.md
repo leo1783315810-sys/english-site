@@ -45,4 +45,4 @@ A 5% fee that saves you 15% on unit price is a good deal. A 2% fee on a supplier
 
 Judge the agent on the landed cost per sellable unit, not on the percentage.
 
-<a href="index.html#sourcing">See how our sourcing service works</a> or <a href="index.html#contact">send a product brief</a> with your target cost.
+<a href="/#sourcing">See how our sourcing service works</a> or <a href="/#contact">send a product brief</a> with your target cost.

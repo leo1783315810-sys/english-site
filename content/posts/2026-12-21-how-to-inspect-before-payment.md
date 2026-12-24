@@ -46,4 +46,4 @@ Order one carton as a sample first. It costs a fraction of a pallet and tells yo
 
 Once you approve, the transaction should be simple: pay 100%, ship the next working day. Inspection is what makes that simplicity safe.
 
-<a href="index.html#contact">Request photos and a grading report</a> on any lot in the <a href="products.html">catalogue</a>.
+<a href="/#contact">Request photos and a grading report</a> on any lot in the <a href="/products">catalogue</a>.

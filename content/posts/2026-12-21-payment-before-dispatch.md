@@ -34,4 +34,4 @@ Full payment does not protect you from a supplier who ships something different 
 
 Every quote comes with photos of the actual lot and a written grading report. You approve, pay 100%, and it ships the next working day. No credit terms, no letters of credit, no payment against documents — because those add weeks to a transaction that does not need them.
 
-<a href="index.html#contact">Send a sourcing list</a> to see how a quote is built.
+<a href="/#contact">Send a sourcing list</a> to see how a quote is built.

@@ -50,4 +50,4 @@ Two pallets of the same product at the same unit count can differ by 40% in pric
 
 When you compare quotes, compare the **cost per sellable unit at your expected sell-through**, not the headline pallet price.
 
-<a href="products.html">See how our lots are graded</a>, or <a href="index.html#contact">ask for a grading report</a> on any item in the catalogue.
+<a href="/products">See how our lots are graded</a>, or <a href="/#contact">ask for a grading report</a> on any item in the catalogue.

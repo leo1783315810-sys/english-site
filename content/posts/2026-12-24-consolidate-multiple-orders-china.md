@@ -38,4 +38,4 @@ A sourcing agency typically charges a commission of 5–10% of the order value, 
 - Weight and volume, so the combined lot still fits the chosen pallet or container
 - Which items will be boxed or loose, since packing affects shipping cost
 
-Consolidation is the simplest way to keep a mixed, small-volume order affordable. <a href="products.html">See the current catalogue</a> or <a href="index.html#contact">ask us to consolidate your next multi-supplier order</a>.
+Consolidation is the simplest way to keep a mixed, small-volume order affordable. <a href="/products">See the current catalogue</a> or <a href="/#contact">ask us to consolidate your next multi-supplier order</a>.

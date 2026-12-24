@@ -52,4 +52,4 @@ The accessory gap is the hidden cost: a drill without a charger is worth 60% of 
 - Grade A share: 70–85% on overstock, 50–65% on returns
 - Lead time: 7–14 days
 
-<a href="products.html">Browse power tool lots</a> or <a href="index.html#contact">ask for a testing report</a> before you commit.
+<a href="/products">Browse power tool lots</a> or <a href="/#contact">ask for a testing report</a> before you commit.

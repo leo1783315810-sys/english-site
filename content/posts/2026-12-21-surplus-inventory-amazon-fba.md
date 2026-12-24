@@ -47,4 +47,4 @@ Budget prep time and materials — it is the hidden cost of cheap stock.
 
 Buy one pallet of a category you can list without gating, test 30–50 units, then scale. Do not list the whole pallet at once; let the rank tell you the price.
 
-<a href="products.html">See what is available</a> or <a href="index.html#contact">send your target categories and unit cost</a>.
+<a href="/products">See what is available</a> or <a href="/#contact">send your target categories and unit cost</a>.

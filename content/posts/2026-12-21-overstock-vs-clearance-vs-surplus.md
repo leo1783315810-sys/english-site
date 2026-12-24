@@ -51,4 +51,4 @@ Before you negotiate, ask: **"What percentage of this lot do you expect to be se
 
 A supplier who has actually handled the goods will answer with a number and a reason. A broker will answer with a range so wide it means nothing.
 
-Ready to look at real lots? <a href="products.html">See the current catalogue</a> or <a href="index.html#contact">request the stock list</a>.
+Ready to look at real lots? <a href="/products">See the current catalogue</a> or <a href="/#contact">request the stock list</a>.

@@ -47,4 +47,4 @@ Before you buy any pallet, know two things:
 
 Everything else is arithmetic.
 
-<a href="products.html">Browse current lots</a> or <a href="index.html#contact">send your target unit cost</a> and we will build a pallet to that number.
+<a href="/products">Browse current lots</a> or <a href="/#contact">send your target unit cost</a> and we will build a pallet to that number.

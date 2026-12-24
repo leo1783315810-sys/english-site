@@ -40,4 +40,4 @@ The cheapest quote often comes from a broker with no stock. The cost of a suppli
 
 Every one of these is a decision made before payment. That is why surplus suppliers ask for full payment before dispatch — by then, the decisions are done. The work happens in the inspection and the paperwork.
 
-<a href="index.html#contact">Send a sourcing list</a> and we will quote with photos, grading and CBM included.
+<a href="/#contact">Send a sourcing list</a> and we will quote with photos, grading and CBM included.

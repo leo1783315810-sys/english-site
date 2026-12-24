@@ -41,4 +41,4 @@ Set your maximum cost per sellable unit before the conversation. If the price st
 
 The cheapest supplier is not always the best counterparty. A supplier who answers questions directly and sends real photos is worth 5% more than one who is vague and 10% cheaper.
 
-<a href="index.html#contact">Ask for whole-lot pricing</a> on anything in the <a href="products.html">catalogue</a>.
+<a href="/#contact">Ask for whole-lot pricing</a> on anything in the <a href="/products">catalogue</a>.

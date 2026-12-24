@@ -39,4 +39,4 @@ This is why a "container of stock" can be 2,000 units or 20,000 units at the sam
 
 Buyers fix the unit count instead of the budget, and end up with 8,000 units of a product their market cannot absorb. Fix the budget per sellable unit and let the mix flex.
 
-<a href="index.html#contact">Send a target unit cost and a mix</a> — we will come back with a proposed container. <a href="products.html">Current stock is here</a>.
+<a href="/#contact">Send a target unit cost and a mix</a> — we will come back with a proposed container. <a href="/products">Current stock is here</a>.

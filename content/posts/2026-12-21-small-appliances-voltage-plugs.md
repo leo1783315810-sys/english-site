@@ -44,4 +44,4 @@ Appliance return rates run higher than accessories. Price in a 5–8% defect all
 - Grade A share: 70–85%
 - Lead time: 7–14 days
 
-<a href="products.html">Browse appliance lots</a> or <a href="index.html#contact">tell us your market's voltage and plug</a> — we will only quote stock that fits.
+<a href="/products">Browse appliance lots</a> or <a href="/#contact">tell us your market's voltage and plug</a> — we will only quote stock that fits.

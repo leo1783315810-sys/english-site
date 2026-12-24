@@ -38,4 +38,4 @@ If a surplus supplier insists on a container minimum for stock sitting in their 
 
 Buyers who start with a container and no data usually end up discounting the second half of the stock to recover cash.
 
-<a href="products.html">Most lots start at one pallet</a>. <a href="index.html#contact">Tell us your target mix</a> and we will build it to your budget.
+<a href="/products">Most lots start at one pallet</a>. <a href="/#contact">Tell us your target mix</a> and we will build it to your budget.

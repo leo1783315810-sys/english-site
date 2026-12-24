@@ -35,4 +35,4 @@ Most surplus suppliers grade stock as **A** (good, working, complete), **B** (li
 
 Once the list looks reasonable, ask for real photos and a short video, a count of working units, the packing method and the minimum order. If you are buying by the pallet, ask how the lot can be consolidated to your target landed cost per unit.
 
-The margin is decided when you read the list, not after the goods arrive. <a href="products.html">Browse current lots</a> or <a href="index.html#contact">send us your target category and budget</a> for a list with photos and grading.
+The margin is decided when you read the list, not after the goods arrive. <a href="/products">Browse current lots</a> or <a href="/#contact">send us your target category and budget</a> for a list with photos and grading.
