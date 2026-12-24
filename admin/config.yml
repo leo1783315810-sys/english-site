@@ -32,7 +32,7 @@ collections:
       - { name: "lead_time", label: "Lead Time", widget: "string", default: "7-10 days" }
       - { name: "order", label: "Display Order (lower shows first)", widget: "number", default: 99, value_type: "int" }
       - { name: "unit_cost", label: "Unit Cost (USD) - internal, not published", widget: "string", required: false }
-      - { name: "image", label: "Product Image (optional)", widget: "image", required: false }
+      - { name: "image", label: "Product Image (optional, not published)", widget: "image", required: false, hint: "Public catalogue cards use category icons. Uploaded photos are not shown on the site." }
       - { name: "summary", label: "Short Summary", widget: "text", required: false }
       - { name: "body", label: "Details", widget: "markdown", required: false }
 
@@ -46,7 +46,7 @@ collections:
     fields:
       - { name: "title", label: "Title", widget: "string" }
       - { name: "date", label: "Publish Date", widget: "datetime" }
-      - { name: "cover", label: "Cover Image", widget: "image", required: false }
+      - { name: "cover", label: "Cover Image (optional, not published)", widget: "image", required: false, hint: "Article pages do not publish cover photos." }
       - { name: "excerpt", label: "Excerpt", widget: "text", required: false }
       - { name: "body", label: "Body", widget: "markdown" }
 

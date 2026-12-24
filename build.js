@@ -14,7 +14,7 @@ const path = require("path");
 const root = process.cwd();
 const SITE = "https://damonsurplus.com";
 const BRAND = "Surplus Inventory China";
-const SHARE_IMAGE = `${SITE}/assets/img/hero.jpg`;
+const SHARE_IMAGE = `${SITE}/assets/img/og-card.png`;
 const TODAY = new Date().toISOString().slice(0, 10);
 
 const readDir = (rel) => {
@@ -383,7 +383,6 @@ const products = readDir("content/products")
     leadTime: data.lead_time || "",
     summary: data.summary || "",
     order: Number(data.order) || 999,
-    image: data.image || "",
     body,
   }))
   .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));

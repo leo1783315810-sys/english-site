@@ -85,7 +85,7 @@ Use this if you only want the site live fast and will edit files locally for now
 | WeChat / WhatsApp QR codes | Replace `assets/img/qr-wechat.png` and `assets/img/qr-whatsapp.png` — square PNG, 600×600 recommended, white background |
 | Products | `/admin` → Products, or `content/products/*.md` |
 | Blog posts | `/admin` → Blog Posts, or `content/posts/*.md` |
-| Page title / meta description / OG tags | `<head>` of `index.html` |
+| Page title / meta description / OG tags | `<head>` of `index.html` (share image: `assets/img/og-card.png`) |
 
 **After going live, replace `https://your-domain.com/` in the `<head>` of `index.html` with your real domain** — it appears in `canonical`, `og:url` and the JSON-LD block.
 
@@ -104,7 +104,7 @@ Use this if you only want the site live fast and will edit files locally for now
    Sitemap: https://your-domain.com/sitemap.xml
    ```
 6. Keep AI **search** crawlers allowed (GPTBot, PerplexityBot, ClaudeBot) — they send traffic. Block only training-only crawlers if you care.
-7. Add real photos of real lots as soon as possible — stock photos hurt B2B conversion.
+7. Keep the public site photo-free: category cards, the catalogue and social cards use SVG icons and the generated `assets/img/og-card.png`. Only the WeChat and WhatsApp QR codes stay as raster images.
 
 ---
 
