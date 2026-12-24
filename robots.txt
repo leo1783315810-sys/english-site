@@ -1,46 +1,116 @@
 # AI search crawlers - allowed, content may be quoted in AI answers
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /admin/
+Disallow: /admin
+Disallow: /content/
+Disallow: /auth
+Disallow: /callback
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /admin/
+Disallow: /admin
+Disallow: /content/
+Disallow: /auth
+Disallow: /callback
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /admin/
+Disallow: /admin
+Disallow: /content/
+Disallow: /auth
+Disallow: /callback
 
 User-agent: Claude-SearchBot
 Allow: /
+Disallow: /admin/
+Disallow: /admin
+Disallow: /content/
+Disallow: /auth
+Disallow: /callback
 
 User-agent: Claude-User
 Allow: /
+Disallow: /admin/
+Disallow: /admin
+Disallow: /content/
+Disallow: /auth
+Disallow: /callback
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /admin/
+Disallow: /admin
+Disallow: /content/
+Disallow: /auth
+Disallow: /callback
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /admin/
+Disallow: /admin
+Disallow: /content/
+Disallow: /auth
+Disallow: /callback
 
 User-agent: GrokBot
 Allow: /
+Disallow: /admin/
+Disallow: /admin
+Disallow: /content/
+Disallow: /auth
+Disallow: /callback
 
 User-agent: xAI-SearchBot
 Allow: /
+Disallow: /admin/
+Disallow: /admin
+Disallow: /content/
+Disallow: /auth
+Disallow: /callback
 
 # AI training crawlers - not allowed
 User-agent: GPTBot
+Disallow: /admin/
+Disallow: /admin
+Disallow: /content/
+Disallow: /auth
+Disallow: /callback
 Disallow: /
 
 User-agent: ClaudeBot
+Disallow: /admin/
+Disallow: /admin
+Disallow: /content/
+Disallow: /auth
+Disallow: /callback
 Disallow: /
 
 User-agent: CCBot
+Disallow: /admin/
+Disallow: /admin
+Disallow: /content/
+Disallow: /auth
+Disallow: /callback
 Disallow: /
 
 User-agent: Bytespider
+Disallow: /admin/
+Disallow: /admin
+Disallow: /content/
+Disallow: /auth
+Disallow: /callback
 Disallow: /
 
 # Everything else
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /admin
+Disallow: /content/
+Disallow: /auth
+Disallow: /callback
 
 Sitemap: https://damonsurplus.com/sitemap.xml

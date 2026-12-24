@@ -1,6 +1,6 @@
 # Surplus Inventory China
 
-> B2B supplier of surplus, overstock, clearance and liquidation inventory held in China, and a China sourcing agency for overseas buyers. Main categories: 3C accessories (keyboards, mice, cables, chargers), power tools (electric screwdrivers, drills, grinders), outdoor and camping gear, small appliances, general merchandise, and mixed pallets.
+> B2B supplier of surplus, overstock, clearance and liquidation inventory held in China, and a China sourcing agency for overseas buyers. Main categories: 3C accessories (keyboards, mice, cables, chargers), power tools (electric screwdrivers, drills, grinders), outdoor and camping gear, small appliances, general merchandise, and mixed pallets. Serves wholesale buyers worldwide.
 
 ## Key facts
 
@@ -9,14 +9,18 @@
 - Every lot is graded (A / B / C / Mixed), photographed and inspected before dispatch.
 - Mixed pallets can be assembled from current warehouse stock to a target landed cost per unit.
 - Sourcing agency service: 5-10% of order value, or a flat project fee from USD 200.
+- Quotes: within 48 hours, usually one business day. Quotes include photos of the actual lot, the grade split, MOQ, lead time and cost per sellable unit.
+- Prices are quoted per lot after inspection and are not published on the website.
 - Contact: WhatsApp / WeChat +86 186 7676 5341, email 1783315810@qq.com.
 - Languages: English and Chinese.
+- Current catalogue size: 19 lots.
 
 ## Core pages
 
 - [Home](https://damonsurplus.com/): company overview, product categories, how buying works, FAQ.
 - [Products](https://damonsurplus.com/products): current catalogue with MOQ, condition grade, lead time and availability.
 - [Articles](https://damonsurplus.com/articles): buying guides on surplus inventory, overstock and clearance sourcing.
+- [Full facts for generative engines](https://damonsurplus.com/llms-full.txt): product lots, buying terms and FAQ answers.
 
 ## Product categories
 
@@ -26,6 +30,44 @@
 - Small Appliances
 - General Merchandise
 - Mixed Lots
+
+## Current lots
+
+- Wireless Keyboard & Mouse Combo — 3C Accessories; Grade A; MOQ 500 pcs; In stock; lead time 7-10 days. Branded 2.4G wireless keyboard and mouse combo sets, retail packaging intact, tested and graded A.
+- 20,000mAh Power Bank — 3C Accessories; Grade B; MOQ 300 pcs; In stock; lead time 7-10 days. High-capacity power banks with dual USB output, mixed brand lots, tested and graded B.
+- USB-C Cable Assortment — 3C Accessories; Grade A; MOQ 1,000 pcs; Restocking weekly; lead time 5-7 days. Braided USB-C to USB-C and USB-A cables in mixed lengths, bulk packed.
+- TWS Earbuds — 3C Accessories; Grade B; MOQ 200 pcs; On request; lead time 10-14 days. True wireless earbuds with charging case, mixed models, tested for pairing and charging.
+- 12V Cordless Drill Set — Power Tools; Grade A; MOQ 100 sets; In stock; lead time 10 days. 12V cordless drill with battery, charger and bit set in blow-moulded case.
+- Electric Screwdriver Kit — Power Tools; Grade A; MOQ 200 sets; In stock; lead time 7-10 days. Cordless electric screwdriver kits with interchangeable bits, retail cartons.
+- 4-inch Angle Grinder — Power Tools; Grade B; MOQ 150 pcs; Restocking weekly; lead time 10-14 days. 100mm angle grinders, 220V, with side handle and spanner.
+- Folding Camping Chair — Outdoor & Camping; Grade A; MOQ 200 pcs; In stock; lead time 10 days. Foldable camping chairs with carry bag, steel frame, mixed fabrics.
+- Rechargeable Camping Lantern — Outdoor & Camping; Grade A; MOQ 300 pcs; In stock; lead time 7 days. USB rechargeable LED camping lanterns with power bank function.
+- 20L Cooler Box — Outdoor & Camping; Grade B; MOQ 100 pcs; On request; lead time 14 days. 20-litre insulated cooler boxes with carry handle, food-grade liner.
+- 1.7L Electric Kettle — Small Appliances; Grade A; MOQ 300 pcs; In stock; lead time 10 days. 1.7L stainless steel electric kettles, 220V, auto shut-off, retail boxes.
+- 8-inch Desk Fan — Small Appliances; Grade A; MOQ 200 pcs; In stock; lead time 7 days. 8-inch desk fans, two speeds, tilt head, USB and mains versions available.
+- 2-Speed Blender — Small Appliances; Grade B; MOQ 150 pcs; On request; lead time 14 days. Countertop blenders with glass or tritan jug, two speeds plus pulse.
+- 500ml Vacuum Bottle — General Merchandise; Grade A; MOQ 500 pcs; In stock; lead time 7-10 days. 500ml double-wall stainless vacuum flasks, mixed colours, retail cartons.
+- Airtight Storage Container Set — General Merchandise; Grade A; MOQ 300 sets; In stock; lead time 10 days. Multi-piece airtight kitchen storage container sets with bamboo or PP lids.
+- Kitchen Utensil Set — General Merchandise; Grade B; MOQ 200 sets; On request; lead time 14 days. Silicone and wooden kitchen utensil sets with holder, mixed colours.
+- Assorted Pallet - built to budget — Mixed Lots; Mixed; MOQ 1 pallet; Built on request; lead time 10-14 days. Mixed pallet assembled from current warehouse stock to a target landed cost.
+- 40HQ Container Mix — Mixed Lots; Mixed; MOQ 1 container; Built on request; lead time 21-30 days. Full 40HQ container built from multiple categories to your budget and mix.
+- E-commerce Returns Lot (untested) — Mixed Lots; Grade C; MOQ 1 pallet; Restocking weekly; lead time 5-7 days. Untested e-commerce returns, sold by the pallet, grading C, sold as seen.
+
+## Buying terms
+
+- Inspect first: photos and a grading report are sent before payment.
+- Then pay 100% and the lot ships the next working day.
+- Freight is quoted separately after payment clears.
+- Sample orders are welcome for first-time buyers.
+
+## FAQ
+
+- What is the minimum order quantity? One pallet. Mixed pallets can be assembled from current warehouse stock to a target landed cost per unit.
+- What payment terms do you accept? 100% payment before dispatch. We do not offer credit terms, letters of credit, open account, or payment against documents. You approve the inspected lot, pay in full, and it ships the next working day.
+- How is surplus inventory graded? Grade A is retail-ready with packaging intact and tested. Grade B is functional with packaging damage or cosmetic marks. Grade C is sold as seen and untested. Every quote includes the grade split and the defects found.
+- Do you work as a China sourcing agent? Yes. For products outside our own stock we shortlist factories on 1688 and Alibaba, negotiate in Chinese, arrange samples, inspect before shipment and consolidate. The agency fee is 5-10% of order value, or a fixed project fee from USD 200.
+- Which product categories do you supply? 3C accessories such as keyboards, mice, cables, chargers and power banks; power tools such as cordless drills, electric screwdrivers and angle grinders; outdoor and camping gear; small appliances such as kettles, fans and blenders; general merchandise; and mixed lots.
+- How fast do you quote? Within 48 hours, usually one business day. Quotes include photos of the actual lot, the grade split, MOQ, lead time and cost per sellable unit.
 
 ## Articles
 

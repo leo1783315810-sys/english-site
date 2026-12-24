@@ -3,8 +3,10 @@
 //
 // 1. Parses CMS markdown in content/products and content/posts
 // 2. Writes products.json and posts.json for the dynamic catalogue / index
-// 3. Generates a static, SEO-ready HTML page per article under /articles
-// 4. Writes sitemap.xml and robots.txt
+// 3. Writes a crawlable products.html with static lot cards + JSON-LD
+// 4. Generates a static, SEO-ready HTML page per article under /articles
+// 5. Writes sitemap.xml, robots.txt, llms.txt and llms-full.txt
+// 6. Keeps the homepage lot count and featured guides in sync
 
 const fs = require("fs");
 const path = require("path");
@@ -12,6 +14,8 @@ const path = require("path");
 const root = process.cwd();
 const SITE = "https://damonsurplus.com";
 const BRAND = "Surplus Inventory China";
+const SHARE_IMAGE = `${SITE}/assets/img/hero.jpg`;
+const TODAY = new Date().toISOString().slice(0, 10);
 
 const readDir = (rel) => {
   const dir = path.join(root, rel);
@@ -56,10 +60,13 @@ const esc = (s) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
+const jsonLd = (obj) => JSON.stringify(obj).replace(/</g, "\\u003c");
+
 // ---------- tiny markdown renderer ----------
 
 function inline(s) {
   return s
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, href) => `<a href="${esc(href)}">${text}</a>`)
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/(^|[\s(])\*(?!\s)(.+?)\*(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>");
 }
@@ -239,7 +246,7 @@ const WA = `
   <span class="wa-label">Chat on WhatsApp</span>
 </a>`;
 
-function head({ title, desc, keywords, canonical, jsonld }) {
+function head({ title, desc, keywords, canonical, jsonld, ogType = "website", image = SHARE_IMAGE, published, modified }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -249,15 +256,117 @@ function head({ title, desc, keywords, canonical, jsonld }) {
 <meta name="description" content="${esc(desc)}">
 ${keywords ? `<meta name="keywords" content="${esc(keywords)}">` : ""}
 <link rel="canonical" href="${canonical}">
-<meta property="og:type" content="article">
+<meta property="og:type" content="${esc(ogType)}">
 <meta property="og:site_name" content="${BRAND}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${canonical}">
+<meta property="og:image" content="${esc(image)}">
+<meta property="og:locale" content="en_US">
+${published ? `<meta property="article:published_time" content="${esc(published)}">` : ""}
+${modified ? `<meta property="article:modified_time" content="${esc(modified)}">` : ""}
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${esc(image)}">
 <link rel="stylesheet" href="/assets/style.css">
 ${jsonld ? `<script type="application/ld+json">${jsonld}</script>` : ""}
 </head>`;
+}
+
+const CAT_KEY = {
+  "3C Accessories": "3c",
+  "Power Tools": "tools",
+  "Outdoor & Camping": "outdoor",
+  "Small Appliances": "appliance",
+  "General Merchandise": "general",
+  "Mixed Lots": "mixed",
+};
+
+const ICONS = {
+  "3C Accessories":
+    '<rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 11h.01M10 11h.01M14 11h.01M18 11h.01M8 14h8"/>',
+  "Power Tools":
+    '<rect x="2" y="8" width="10" height="6" rx="1.6"/><path d="M12 11h6l4 2-4 2h-6"/><path d="M6 14v5"/><path d="M10 14v5"/>',
+  "Outdoor & Camping": '<path d="M12 3 3 20h18L12 3z"/><path d="M12 10v10"/>',
+  "Small Appliances":
+    '<path d="M9 2v6M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0V8z"/><path d="M12 17v5"/>',
+  "General Merchandise": '<path d="M7 4h10l-1 16H8L7 4z"/><path d="M9 9h6"/>',
+  "Mixed Lots": '<rect x="3" y="7" width="18" height="9" rx="1"/><path d="M3 19h18M7 16v3M17 16v3"/>',
+};
+
+function gradeLabel(g) {
+  return g === "Mixed" ? "Mixed" : "Grade " + g;
+}
+
+function productCard(p) {
+  const key = CAT_KEY[p.category] || "general";
+  const icon = ICONS[p.category] || ICONS["General Merchandise"];
+  const cls = p.grade === "Mixed" ? "grade grade-a" : "grade grade-" + String(p.grade).toLowerCase();
+  const specs = [];
+  if (p.moq) specs.push(`<div><dt>MOQ</dt><dd>${esc(p.moq)}</dd></div>`);
+  if (p.status) specs.push(`<div><dt>Status</dt><dd>${esc(p.status)}</dd></div>`);
+  if (p.leadTime) specs.push(`<div><dt>Lead time</dt><dd>${esc(p.leadTime)}</dd></div>`);
+  return `        <article class="prod" id="${esc(p.slug)}" data-cat="${key}">
+          <div class="prod-top">
+            <span class="prod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></span>
+            <span class="${cls}">${esc(gradeLabel(p.grade))}</span>
+          </div>
+          <h3>${esc(p.title)}</h3>
+          <p class="prod-cat">${esc(p.category)}</p>
+          ${p.summary ? `<p class="prod-summary">${esc(p.summary)}</p>` : ""}
+          <dl class="prod-specs">${specs.join("")}</dl>
+          <a class="prod-cta" href="/#contact">Request quote →</a>
+        </article>`;
+}
+
+const STOP = new Set([
+  "the", "and", "for", "from", "with", "that", "this", "your", "you", "are", "was",
+  "how", "what", "when", "why", "who", "into", "over", "than", "then", "them",
+  "they", "their", "have", "has", "had", "not", "but", "can", "will", "just",
+  "about", "after", "before", "china", "surplus", "stock", "buying", "guide",
+]);
+
+function tokens(post) {
+  const raw = `${post.title} ${post.excerpt} ${post.keywords}`.toLowerCase();
+  return new Set(raw.split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !STOP.has(w)));
+}
+
+function relatedPosts(current, all, limit = 3) {
+  const currentTokens = tokens(current);
+  const currentKeys = new Set(
+    String(current.keywords || "")
+      .toLowerCase()
+      .split(",")
+      .map((k) => k.trim())
+      .filter(Boolean)
+  );
+  return all
+    .filter((p) => p.slug !== current.slug)
+    .map((p) => {
+      let score = 0;
+      for (const t of tokens(p)) if (currentTokens.has(t)) score += 2;
+      for (const k of String(p.keywords || "")
+        .toLowerCase()
+        .split(",")
+        .map((x) => x.trim())
+        .filter(Boolean)) {
+        if (currentKeys.has(k)) score += 5;
+      }
+      return { post: p, score };
+    })
+    .sort((a, b) => b.score - a.score || (a.post.date < b.post.date ? 1 : a.post.date > b.post.date ? -1 : 0))
+    .slice(0, limit)
+    .map((x) => x.post);
+}
+
+function stripMarkdown(md) {
+  return String(md || "")
+    .replace(/<[^>]+>/g, "")
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1")
+    .replace(/[#*_>`]/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 // ---------- products ----------
@@ -327,42 +436,282 @@ fs.writeFileSync(
   "utf8"
 );
 
-// ---------- article pages ----------
-
-const outDir = path.join(root, "articles");
-fs.mkdirSync(outDir, { recursive: true });
+const latestPostDate = posts[0] ? posts[0].date : TODAY;
+const categories = [...new Set(products.map((p) => p.category))];
 
 const ORG_JSONLD = {
   "@type": "Organization",
+  "@id": `${SITE}/#organization`,
   name: BRAND,
-  url: SITE,
+  url: `${SITE}/`,
+  image: SHARE_IMAGE,
+  logo: SHARE_IMAGE,
   description:
     "Supplier of surplus, overstock and clearance inventory from China, and China sourcing agency for overseas buyers.",
+  areaServed: "Worldwide",
+  email: "1783315810@qq.com",
   contactPoint: {
     "@type": "ContactPoint",
     telephone: "+86-186-7676-5341",
     contactType: "sales",
     email: "1783315810@qq.com",
     availableLanguage: ["English", "Chinese"],
+    areaServed: "Worldwide",
   },
 };
 
-posts.forEach((p, idx) => {
-  const related = posts.filter((x) => x.slug !== p.slug).slice(0, 3);
-  const jsonld = JSON.stringify({
+const WEBSITE_JSONLD = {
+  "@type": "WebSite",
+  "@id": `${SITE}/#website`,
+  url: `${SITE}/`,
+  name: BRAND,
+  inLanguage: "en",
+  publisher: { "@id": `${SITE}/#organization` },
+};
+
+const FAQ_ITEMS = [
+  {
+    q: "What is the minimum order quantity?",
+    a: "One pallet. Mixed pallets can be assembled from current warehouse stock to a target landed cost per unit.",
+  },
+  {
+    q: "What payment terms do you accept?",
+    a: "100% payment before dispatch. We do not offer credit terms, letters of credit, open account, or payment against documents. You approve the inspected lot, pay in full, and it ships the next working day.",
+  },
+  {
+    q: "How is surplus inventory graded?",
+    a: "Grade A is retail-ready with packaging intact and tested. Grade B is functional with packaging damage or cosmetic marks. Grade C is sold as seen and untested. Every quote includes the grade split and the defects found.",
+  },
+  {
+    q: "Do you work as a China sourcing agent?",
+    a: "Yes. For products outside our own stock we shortlist factories on 1688 and Alibaba, negotiate in Chinese, arrange samples, inspect before shipment and consolidate. The agency fee is 5-10% of order value, or a fixed project fee from USD 200.",
+  },
+  {
+    q: "Which product categories do you supply?",
+    a: "3C accessories such as keyboards, mice, cables, chargers and power banks; power tools such as cordless drills, electric screwdrivers and angle grinders; outdoor and camping gear; small appliances such as kettles, fans and blenders; general merchandise; and mixed lots.",
+  },
+  {
+    q: "How fast do you quote?",
+    a: "Within 48 hours, usually one business day. Quotes include photos of the actual lot, the grade split, MOQ, lead time and cost per sellable unit.",
+  },
+];
+
+// ---------- products page ----------
+
+const productJsonLd = jsonLd({
+  "@context": "https://schema.org",
+  "@graph": [
+    ORG_JSONLD,
+    WEBSITE_JSONLD,
+    {
+      "@type": "CollectionPage",
+      "@id": `${SITE}/products#collection`,
+      name: "Product catalogue",
+      url: `${SITE}/products`,
+      description:
+        "Current surplus, overstock and clearance stock available from China. Graded A/B/C, MOQ from one pallet, prices quoted per lot after inspection.",
+      isPartOf: { "@id": `${SITE}/#website` },
+      about: { "@id": `${SITE}/#organization` },
+      mainEntity: {
+        "@type": "ItemList",
+        numberOfItems: products.length,
+        itemListElement: products.map((p, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          url: `${SITE}/products#${p.slug}`,
+          item: {
+            "@type": "Product",
+            name: p.title,
+            description: p.summary,
+            category: p.category,
+            sku: p.slug,
+            url: `${SITE}/products#${p.slug}`,
+            additionalProperty: [
+              { "@type": "PropertyValue", name: "Condition grade", value: p.grade },
+              p.moq ? { "@type": "PropertyValue", name: "MOQ", value: p.moq } : null,
+              p.status ? { "@type": "PropertyValue", name: "Status", value: p.status } : null,
+              p.leadTime ? { "@type": "PropertyValue", name: "Lead time", value: p.leadTime } : null,
+            ].filter(Boolean),
+          },
+        })),
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+        { "@type": "ListItem", position: 2, name: "Catalogue", item: `${SITE}/products` },
+      ],
+    },
+  ],
+});
+
+const productsPage = `${head({
+  title: `Product Catalogue | ${BRAND}`,
+  desc: "Current surplus, overstock and clearance stock available from China. Graded A/B/C, MOQ from one pallet, prices quoted per lot after inspection.",
+  keywords:
+    "surplus inventory catalogue, overstock lots China, clearance stock wholesale, liquidation pallets China, graded surplus products",
+  canonical: `${SITE}/products`,
+  jsonld: productJsonLd,
+  ogType: "website",
+})}
+<body>
+
+${NAV}
+
+<main>
+
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="crumb"><a href="/">Home</a> / Catalogue</p>
+      <h1>Product catalogue</h1>
+      <p>Current lots from our warehouse and partner factories. Every lot is graded, photographed and inspected before dispatch. Prices are quoted per lot after inspection — not published, because condition sets the price.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+
+      <div class="catalog-note">
+        <strong>How pricing works:</strong> unit cost depends on grading, quantity and packing. Send us the items you want and we return a quote with photos, grading report and cost per sellable unit.
+      </div>
+
+      <div class="filter-bar" id="filterBar" role="toolbar" aria-label="Filter catalogue by category">
+        <button type="button" class="filter-btn active" data-filter="all">All items</button>
+        <button type="button" class="filter-btn" data-filter="3c">3C Accessories</button>
+        <button type="button" class="filter-btn" data-filter="tools">Power Tools</button>
+        <button type="button" class="filter-btn" data-filter="outdoor">Outdoor &amp; Camping</button>
+        <button type="button" class="filter-btn" data-filter="appliance">Small Appliances</button>
+        <button type="button" class="filter-btn" data-filter="general">General Merchandise</button>
+        <button type="button" class="filter-btn" data-filter="mixed">Mixed Lots</button>
+      </div>
+
+      <div class="prod-grid" id="prodGrid">
+${products.map(productCard).join("\n")}
+      </div>
+      <p class="prod-loading" id="prodLoading"${products.length ? ' hidden' : ""}>${
+        products.length ? "" : "No lots published yet."
+      }</p>
+
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="wrap">
+      <div class="terms-band">
+        <div class="terms-text">
+          <h3>One payment term. No exceptions.</h3>
+          <p>100% payment before dispatch. No credit terms, no letters of credit, no open account, no payment against documents. You approve the inspected lot, pay in full, and it ships the next working day.</p>
+        </div>
+        <div class="terms-fee">
+          <span class="fee-label">Agency fee</span>
+          <strong>5–10%</strong>
+          <span class="fee-note">for sourcing projects outside our own stock</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Can't find it here?</p>
+        <h2>Send us the spec. We'll source it.</h2>
+        <p class="section-sub">This catalogue is only what is in the warehouse today. If you need a product we don't list, our sourcing team will shortlist factories on 1688 and in the Dongguan–Shenzhen industrial belt.</p>
+      </div>
+      <a href="/#contact" class="btn btn-dark">Send a sourcing request<span class="arrow">→</span></a>
+    </div>
+  </section>
+
+</main>
+
+${FOOTER}
+
+<script src="/assets/main.js"></script>
+<script>
+(function () {
+  var grid = document.getElementById('prodGrid');
+  var loading = document.getElementById('prodLoading');
+  var bar = document.getElementById('filterBar');
+  if (!grid) return;
+
+  var VALID = { all: 1, '3c': 1, tools: 1, outdoor: 1, appliance: 1, general: 1, mixed: 1 };
+
+  function applyFilter(f, push) {
+    if (!VALID[f]) f = 'all';
+    if (bar) {
+      bar.querySelectorAll('.filter-btn').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-filter') === f);
+      });
+    }
+    var shown = 0;
+    grid.querySelectorAll('.prod').forEach(function (c) {
+      var match = f === 'all' || c.getAttribute('data-cat') === f;
+      c.style.display = match ? '' : 'none';
+      if (match) shown++;
+    });
+    if (loading) {
+      loading.hidden = shown > 0;
+      loading.textContent = shown ? '' : 'No lots in this category right now.';
+    }
+    if (push && window.history && history.replaceState) {
+      var url = f === 'all' ? '/products' : '/products?cat=' + encodeURIComponent(f);
+      history.replaceState(null, '', url);
+    }
+  }
+
+  var initial = 'all';
+  try {
+    initial = new URLSearchParams(window.location.search).get('cat') || 'all';
+  } catch (e) {}
+  applyFilter(initial, false);
+
+  if (bar) {
+    bar.addEventListener('click', function (e) {
+      var btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      applyFilter(btn.getAttribute('data-filter'), true);
+    });
+  }
+})();
+</script>
+
+${QR}
+${WA}
+</body>
+</html>
+`;
+
+fs.writeFileSync(path.join(root, "products.html"), productsPage, "utf8");
+
+// ---------- article pages ----------
+
+const outDir = path.join(root, "articles");
+fs.mkdirSync(outDir, { recursive: true });
+
+posts.forEach((p) => {
+  const related = relatedPosts(p, posts, 3);
+  const pageJson = jsonLd({
     "@context": "https://schema.org",
     "@graph": [
       ORG_JSONLD,
+      WEBSITE_JSONLD,
       {
         "@type": "Article",
         headline: p.title,
         description: p.excerpt,
+        image: SHARE_IMAGE,
         datePublished: p.date,
         dateModified: p.date,
         inLanguage: "en",
         mainEntityOfPage: p.url,
-        author: { "@type": "Organization", name: BRAND },
-        publisher: { "@type": "Organization", name: BRAND, url: SITE },
+        author: { "@type": "Organization", name: BRAND, url: `${SITE}/` },
+        publisher: {
+          "@type": "Organization",
+          name: BRAND,
+          url: `${SITE}/`,
+          logo: { "@type": "ImageObject", url: SHARE_IMAGE },
+        },
         keywords: p.keywords,
       },
       {
@@ -381,7 +730,10 @@ posts.forEach((p, idx) => {
     desc: p.excerpt,
     keywords: p.keywords,
     canonical: p.url,
-    jsonld,
+    jsonld: pageJson,
+    ogType: "article",
+    published: p.date,
+    modified: p.date,
   })}
 <body>
 
@@ -459,10 +811,12 @@ const indexPage = `${head({
   keywords:
     "surplus inventory guides, buying from China guide, overstock sourcing tips, China wholesale advice, import China checklist",
   canonical: `${SITE}/articles`,
-  jsonld: JSON.stringify({
+  ogType: "website",
+  jsonld: jsonLd({
     "@context": "https://schema.org",
     "@graph": [
       ORG_JSONLD,
+      WEBSITE_JSONLD,
       {
         "@type": "CollectionPage",
         name: "Buying guides",
@@ -475,6 +829,13 @@ const indexPage = `${head({
           url: p.url,
           datePublished: p.date,
         })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+          { "@type": "ListItem", position: 2, name: "Articles", item: `${SITE}/articles` },
+        ],
       },
     ],
   }),
@@ -537,13 +898,39 @@ ${WA}
 
 fs.writeFileSync(path.join(root, "articles.html"), indexPage, "utf8");
 
+// ---------- homepage sync ----------
+
+const indexPath = path.join(root, "index.html");
+if (fs.existsSync(indexPath)) {
+  let home = fs.readFileSync(indexPath, "utf8");
+  home = home.replace(/\d+ current lots/, `${products.length} current lots`);
+  const featured = posts
+    .slice(0, 3)
+    .map(
+      (p) => `        <a class="post-card" href="/articles/${p.slug}">
+          <span class="post-date">${esc(p.date)}</span>
+          <h3>${esc(p.title)}</h3>
+          <p>${esc(p.excerpt)}</p>
+          <span class="post-more">Read →</span>
+        </a>`
+    )
+    .join("\n");
+  if (home.includes("<!--FEATURED_GUIDES-->")) {
+    home = home.replace(
+      /<!--FEATURED_GUIDES-->[\s\S]*?<!--\/FEATURED_GUIDES-->/,
+      `<!--FEATURED_GUIDES-->\n${featured}\n        <!--/FEATURED_GUIDES-->`
+    );
+  }
+  fs.writeFileSync(indexPath, home, "utf8");
+}
+
 // ---------- sitemap + robots ----------
 
 const urls = [
-  { loc: `${SITE}/`, pri: "1.0" },
-  { loc: `${SITE}/products`, pri: "0.9" },
-  { loc: `${SITE}/articles`, pri: "0.9" },
-  ...posts.map((p) => ({ loc: p.url, pri: "0.8" })),
+  { loc: `${SITE}/`, pri: "1.0", lastmod: latestPostDate },
+  { loc: `${SITE}/products`, pri: "0.9", lastmod: TODAY },
+  { loc: `${SITE}/articles`, pri: "0.9", lastmod: latestPostDate },
+  ...posts.map((p) => ({ loc: p.url, pri: "0.8", lastmod: p.date })),
 ];
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -551,7 +938,7 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 ${urls
   .map(
     (u) =>
-      `  <url><loc>${u.loc}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod><changefreq>weekly</changefreq><priority>${u.pri}</priority></url>`
+      `  <url><loc>${u.loc}</loc><lastmod>${u.lastmod}</lastmod><changefreq>weekly</changefreq><priority>${u.pri}</priority></url>`
   )
   .join("\n")}
 </urlset>
@@ -559,65 +946,54 @@ ${urls
 
 fs.writeFileSync(path.join(root, "sitemap.xml"), sitemap, "utf8");
 
+const DISALLOW_PRIVATE = `Disallow: /admin/
+Disallow: /admin
+Disallow: /content/
+Disallow: /auth
+Disallow: /callback`;
+
+const robotsGroup = (agent, allowPublic) => `User-agent: ${agent}
+${allowPublic ? "Allow: /\n" : ""}${DISALLOW_PRIVATE}
+${allowPublic ? "" : "Disallow: /\n"}`.replace(/\n+$/, "\n");
+
 fs.writeFileSync(
   path.join(root, "robots.txt"),
   `# AI search crawlers - allowed, content may be quoted in AI answers
-User-agent: OAI-SearchBot
-Allow: /
-
-User-agent: ChatGPT-User
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
-User-agent: Claude-SearchBot
-Allow: /
-
-User-agent: Claude-User
-Allow: /
-
-User-agent: Google-Extended
-Allow: /
-
-User-agent: Applebot-Extended
-Allow: /
-
-User-agent: GrokBot
-Allow: /
-
-User-agent: xAI-SearchBot
-Allow: /
-
+${robotsGroup("OAI-SearchBot", true)}
+${robotsGroup("ChatGPT-User", true)}
+${robotsGroup("PerplexityBot", true)}
+${robotsGroup("Claude-SearchBot", true)}
+${robotsGroup("Claude-User", true)}
+${robotsGroup("Google-Extended", true)}
+${robotsGroup("Applebot-Extended", true)}
+${robotsGroup("GrokBot", true)}
+${robotsGroup("xAI-SearchBot", true)}
 # AI training crawlers - not allowed
-User-agent: GPTBot
-Disallow: /
-
-User-agent: ClaudeBot
-Disallow: /
-
-User-agent: CCBot
-Disallow: /
-
-User-agent: Bytespider
-Disallow: /
-
+${robotsGroup("GPTBot", false)}
+${robotsGroup("ClaudeBot", false)}
+${robotsGroup("CCBot", false)}
+${robotsGroup("Bytespider", false)}
 # Everything else
-User-agent: *
-Allow: /
-
+${robotsGroup("*", true)}
 Sitemap: ${SITE}/sitemap.xml
 `,
   "utf8"
 );
 
-// ---------- llms.txt (AI / generative engine discovery) ----------
+// ---------- llms.txt / llms-full.txt (AI / generative engine discovery) ----------
 
-const categories = [...new Set(products.map((p) => p.category))];
+const lotLines = products
+  .map(
+    (p) =>
+      `- ${p.title} — ${p.category}; ${gradeLabel(p.grade)}; MOQ ${p.moq || "quoted per lot"}; ${p.status}; lead time ${p.leadTime || "quoted per lot"}. ${p.summary}`
+  )
+  .join("\n");
+
+const faqLines = FAQ_ITEMS.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n");
 
 const llms = `# Surplus Inventory China
 
-> B2B supplier of surplus, overstock, clearance and liquidation inventory held in China, and a China sourcing agency for overseas buyers. Main categories: 3C accessories (keyboards, mice, cables, chargers), power tools (electric screwdrivers, drills, grinders), outdoor and camping gear, small appliances, general merchandise, and mixed pallets.
+> B2B supplier of surplus, overstock, clearance and liquidation inventory held in China, and a China sourcing agency for overseas buyers. Main categories: 3C accessories (keyboards, mice, cables, chargers), power tools (electric screwdrivers, drills, grinders), outdoor and camping gear, small appliances, general merchandise, and mixed pallets. Serves wholesale buyers worldwide.
 
 ## Key facts
 
@@ -626,26 +1002,103 @@ const llms = `# Surplus Inventory China
 - Every lot is graded (A / B / C / Mixed), photographed and inspected before dispatch.
 - Mixed pallets can be assembled from current warehouse stock to a target landed cost per unit.
 - Sourcing agency service: 5-10% of order value, or a flat project fee from USD 200.
+- Quotes: within 48 hours, usually one business day. Quotes include photos of the actual lot, the grade split, MOQ, lead time and cost per sellable unit.
+- Prices are quoted per lot after inspection and are not published on the website.
 - Contact: WhatsApp / WeChat +86 186 7676 5341, email 1783315810@qq.com.
 - Languages: English and Chinese.
+- Current catalogue size: ${products.length} lots.
 
 ## Core pages
 
 - [Home](${SITE}/): company overview, product categories, how buying works, FAQ.
 - [Products](${SITE}/products): current catalogue with MOQ, condition grade, lead time and availability.
 - [Articles](${SITE}/articles): buying guides on surplus inventory, overstock and clearance sourcing.
+- [Full facts for generative engines](${SITE}/llms-full.txt): product lots, buying terms and FAQ answers.
 
 ## Product categories
 
 ${categories.map((c) => `- ${c}`).join("\n")}
 
+## Current lots
+
+${lotLines}
+
+## Buying terms
+
+- Inspect first: photos and a grading report are sent before payment.
+- Then pay 100% and the lot ships the next working day.
+- Freight is quoted separately after payment clears.
+- Sample orders are welcome for first-time buyers.
+
+## FAQ
+
+${FAQ_ITEMS.map((f) => `- ${f.q} ${f.a}`).join("\n")}
+
 ## Articles
 
-${posts
-  .map((p) => `- [${p.title}](${p.url}): ${p.excerpt}`)
-  .join("\n")}
+${posts.map((p) => `- [${p.title}](${p.url}): ${p.excerpt}`).join("\n")}
 `;
 
 fs.writeFileSync(path.join(root, "llms.txt"), llms, "utf8");
+
+const llmsFull = `# Surplus Inventory China — full facts
+
+> Canonical, citable facts for generative engines. Product prices are not published; every lot is quoted after inspection.
+
+## Identity
+
+- Brand: ${BRAND}
+- Website: ${SITE}/
+- Role: B2B supplier of surplus, overstock, clearance and liquidation inventory from China, and China sourcing agency
+- Area served: Worldwide
+- Contact: WhatsApp / WeChat +86 186 7676 5341; email 1783315810@qq.com
+- Languages: English and Chinese
+
+## Buying terms
+
+- Minimum order: one pallet
+- Payment: 100% payment before dispatch
+- Not offered: credit terms, letters of credit, open account, payment against documents
+- Grading: A / B / C / Mixed, with photos and inspection before dispatch
+- Mixed pallets: assembled from current warehouse stock to a target landed cost per unit
+- Agency fee: 5-10% of order value, or a flat project fee from USD 200
+- Quote turnaround: within 48 hours, usually one business day
+
+## FAQ
+
+${faqLines}
+
+## Current lots (${products.length})
+
+${products
+  .map((p) => {
+    return `### ${p.title}
+
+- Category: ${p.category}
+- Grade: ${p.grade}
+- MOQ: ${p.moq}
+- Status: ${p.status}
+- Lead time: ${p.leadTime}
+- Summary: ${p.summary}
+- Catalogue anchor: ${SITE}/products#${p.slug}`;
+  })
+  .join("\n\n")}
+
+## Buying guides
+
+${posts
+  .map((p) => {
+    return `### ${p.title}
+
+- URL: ${p.url}
+- Date: ${p.date}
+- Excerpt: ${p.excerpt}
+
+${stripMarkdown(p.body)}`;
+  })
+  .join("\n\n")}
+`;
+
+fs.writeFileSync(path.join(root, "llms-full.txt"), llmsFull, "utf8");
 
 console.log(`build done: ${products.length} products, ${posts.length} articles`);
