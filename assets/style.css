@@ -497,3 +497,19 @@ a.ci-value:hover{color:var(--gold-light)}
   .post-grid{grid-template-columns:1fr}
   .article-body{font-size:16px}
 }
+
+/* ================= WHATSAPP FLOAT BUTTON ================= */
+.wa-float{
+  position:fixed;right:18px;bottom:18px;z-index:95;
+  display:flex;align-items:center;gap:10px;
+  background:#25D366;color:#fff;border-radius:999px;
+  padding:13px 19px 13px 14px;box-shadow:0 12px 30px rgba(37,211,102,.38);
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.wa-float:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(37,211,102,.46)}
+.wa-float svg{width:26px;height:26px;flex:none}
+.wa-float .wa-label{font-weight:700;font-size:14px;letter-spacing:.01em}
+@media(max-width:720px){
+  .wa-float{right:14px;bottom:14px;padding:13px;border-radius:50%}
+  .wa-float .wa-label{display:none}
+}
