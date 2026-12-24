@@ -20,6 +20,12 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
+User-agent: GrokBot
+Allow: /
+
+User-agent: xAI-SearchBot
+Allow: /
+
 # AI training crawlers - not allowed
 User-agent: GPTBot
 Disallow: /
