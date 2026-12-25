@@ -44,13 +44,90 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   /* Inquiry form */
-  var form = document.querySelector('.contact-form');
+  var form = document.getElementById('inquiry-form') || document.querySelector('.contact-form');
   if (form) {
-    form.addEventListener('submit', function (e) {
+    form.addEventListener('submit', async function (e) {
       e.preventDefault();
+
       var note = form.querySelector('.form-note');
-      note.textContent = 'Thanks — for the fastest reply, message us on WhatsApp: +86 186 7676 5341';
-      form.reset();
+      var submitBtn = form.querySelector('button[type="submit"]');
+      var originalLabel = submitBtn ? submitBtn.textContent : 'Send inquiry';
+      var nameField = form.querySelector('[name="name"]');
+      var contactField = form.querySelector('[name="contact"]');
+      var needField = form.querySelector('[name="need"]');
+      var honeyField = form.querySelector('[name="_honey"]');
+
+      var name = nameField ? String(nameField.value).trim() : '';
+      var contact = contactField ? String(contactField.value).trim() : '';
+      var need = needField ? String(needField.value).trim() : '';
+      var honey = honeyField ? String(honeyField.value).trim() : '';
+
+      var successMessage = 'Inquiry sent — we will reply shortly. For the fastest response, message us on WhatsApp: +86 186 7676 5341.';
+      var errorMessage = 'Could not send right now — please message us directly on WhatsApp (+86 186 7676 5341) or email 1783315810@qq.com.';
+
+      function setNote(text, isError) {
+        if (!note) return;
+        note.textContent = text;
+        if (isError) note.classList.add('is-error');
+        else note.classList.remove('is-error');
+      }
+
+      function restoreButton() {
+        if (!submitBtn) return;
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalLabel;
+      }
+
+      if (honey) {
+        setNote(successMessage, false);
+        form.reset();
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
+      }
+      if (note) note.classList.remove('is-error');
+      setNote('Sending your inquiry...', false);
+
+      var payload = {
+        name: name,
+        contact: contact,
+        need: need,
+        page: window.location.href,
+        _subject: 'New Wholesale Inquiry — damonsurplus.com',
+        _template: 'table',
+        _captcha: 'false',
+        _honey: ''
+      };
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
+        payload._replyto = contact;
+      }
+
+      try {
+        var response = await fetch('https://formsubmit.co/ajax/leo1783315810@gmail.com', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        var data = {};
+        try {
+          data = await response.json();
+        } catch (parseError) {
+          data = {};
+        }
+        if (response.ok && (data.success === true || data.success === 'true')) {
+          setNote(successMessage, false);
+          form.reset();
+        } else {
+          setNote(errorMessage, true);
+        }
+      } catch (networkError) {
+        setNote(errorMessage, true);
+      } finally {
+        restoreButton();
+      }
     });
   }
 });
