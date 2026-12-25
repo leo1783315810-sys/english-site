@@ -576,8 +576,12 @@
           </li>
         </ul>
       </div>
-      <form class="contact-form" onsubmit="event.preventDefault();this.querySelector('.form-note').textContent='Thanks — for the fastest reply, message us on WhatsApp.';this.reset();">
+      <form class="contact-form" id="inquiry-form" action="https://formsubmit.co/leo1783315810@gmail.com" method="POST">
         <h3 class="form-title">Request stock list</h3>
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input type="hidden" name="_subject" value="New Wholesale Inquiry — damonsurplus.com">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
         <label for="inq-name">Your name<input id="inq-name" name="name" type="text" required placeholder="Ahmed" autocomplete="name"></label>
         <label for="inq-contact">Email or WhatsApp<input id="inq-contact" name="contact" type="text" required placeholder="you@company.com" autocomplete="email"></label>
         <label for="inq-need">What are you looking for?<textarea id="inq-need" name="need" rows="4" required placeholder="Category, quantity, destination port…"></textarea></label>

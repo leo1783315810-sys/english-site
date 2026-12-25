@@ -293,6 +293,7 @@ a.ci-value:hover{color:var(--gold-light)}
 }
 .contact-form .btn{margin-top:6px;border:none}
 .form-note{font-size:13px;color:var(--gold);margin-top:12px;min-height:18px;font-weight:600}
+.form-note.is-error{color:#B42318}
 
 /* ================= FOOTER ================= */
 .site-footer{background:#08111F;color:#7A8CA6}
