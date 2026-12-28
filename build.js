@@ -497,6 +497,33 @@ const FAQ_ITEMS = [
 
 // ---------- products page ----------
 
+// Wholesale lots are quoted per pallet after inspection, with no published
+// retail price or buyer reviews. Emit ItemList/Thing markup so Google does
+// not treat the catalogue as incomplete Product rich-result snippets.
+function catalogueLotDescription(p) {
+  const summary = String(p.summary || "").replace(/[.]+$/, "");
+  return [
+    summary,
+    p.category ? `Category: ${p.category}` : null,
+    p.grade ? `Condition grade: ${p.grade}` : null,
+    p.moq ? `MOQ: ${p.moq}` : null,
+    p.status ? `Status: ${p.status}` : null,
+    p.leadTime ? `Lead time: ${p.leadTime}` : null,
+  ]
+    .filter(Boolean)
+    .join(". ");
+}
+
+function catalogueLotProperties(p) {
+  return [
+    p.category ? { "@type": "PropertyValue", name: "Category", value: p.category } : null,
+    p.grade ? { "@type": "PropertyValue", name: "Condition grade", value: p.grade } : null,
+    p.moq ? { "@type": "PropertyValue", name: "MOQ", value: p.moq } : null,
+    p.status ? { "@type": "PropertyValue", name: "Status", value: p.status } : null,
+    p.leadTime ? { "@type": "PropertyValue", name: "Lead time", value: p.leadTime } : null,
+  ].filter(Boolean);
+}
+
 const productJsonLd = jsonLd({
   "@context": "https://schema.org",
   "@graph": [
@@ -514,25 +541,24 @@ const productJsonLd = jsonLd({
       mainEntity: {
         "@type": "ItemList",
         numberOfItems: products.length,
-        itemListElement: products.map((p, idx) => ({
-          "@type": "ListItem",
-          position: idx + 1,
-          url: `${SITE}/products#${p.slug}`,
-          item: {
-            "@type": "Product",
+        itemListElement: products.map((p, idx) => {
+          const url = `${SITE}/products#${p.slug}`;
+          const description = catalogueLotDescription(p);
+          return {
+            "@type": "ListItem",
+            position: idx + 1,
             name: p.title,
-            description: p.summary,
-            category: p.category,
-            sku: p.slug,
-            url: `${SITE}/products#${p.slug}`,
-            additionalProperty: [
-              { "@type": "PropertyValue", name: "Condition grade", value: p.grade },
-              p.moq ? { "@type": "PropertyValue", name: "MOQ", value: p.moq } : null,
-              p.status ? { "@type": "PropertyValue", name: "Status", value: p.status } : null,
-              p.leadTime ? { "@type": "PropertyValue", name: "Lead time", value: p.leadTime } : null,
-            ].filter(Boolean),
-          },
-        })),
+            url,
+            description,
+            item: {
+              "@type": "Thing",
+              name: p.title,
+              description,
+              url,
+              additionalProperty: catalogueLotProperties(p),
+            },
+          };
+        }),
       },
     },
     {
