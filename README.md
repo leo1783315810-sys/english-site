@@ -105,6 +105,13 @@ Use this if you only want the site live fast and will edit files locally for now
    ```
 6. Keep AI **search** crawlers allowed (GPTBot, PerplexityBot, ClaudeBot) — they send traffic. Block only training-only crawlers if you care.
 7. Keep the public site photo-free: category cards, the catalogue and social cards use SVG icons and the generated `assets/img/og-card.png`. Only the WeChat and WhatsApp QR codes stay as raster images.
+8. After the site is live, notify Bing and other IndexNow engines: `node scripts/indexnow.js` (all `sitemap.xml` URLs) or `node scripts/indexnow.js https://damonsurplus.com/articles/...`. Preview with `--dry-run`. The key file `460ca699b227b76cf97aa4406d021bb9.txt` must stay at the site root so it is served at `https://damonsurplus.com/460ca699b227b76cf97aa4406d021bb9.txt`.
+
+---
+
+## IndexNow
+
+IndexNow lets Bing and other participating search engines learn about new or updated pages immediately. Ownership is proved by the key file at the site root (`460ca699b227b76cf97aa4406d021bb9.txt`). After publishing pages or articles, run `node scripts/indexnow.js` to submit every URL in `sitemap.xml`, or pass specific URLs. Use `--dry-run` to print the JSON payload without sending a request. Do not call the live IndexNow API until `https://damonsurplus.com/460ca699b227b76cf97aa4406d021bb9.txt` is publicly reachable.
 
 ---
 
