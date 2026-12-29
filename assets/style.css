@@ -181,6 +181,22 @@ em{font-style:normal;border-bottom:2px solid var(--gold-light)}
 .cat-foot{margin-top:46px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .cat-foot p{font-size:13.5px;color:var(--muted);margin:0}
 
+.cat-landings{margin-top:36px}
+.cat-landings-label{
+  font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);
+  font-weight:800;margin-bottom:14px;
+}
+.browse-cats{
+  display:flex;flex-wrap:wrap;gap:10px;
+}
+.browse-cats a{
+  display:inline-flex;align-items:center;padding:10px 16px;border-radius:999px;
+  border:1px solid var(--line);background:#fff;font-size:13.5px;font-weight:650;
+  color:var(--ink-soft);transition:border-color .2s ease,color .2s ease,background .2s ease;
+}
+.browse-cats a:hover{border-color:var(--gold);color:var(--gold)}
+.browse-cats a[aria-current="page"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+
 /* ================= WHY ================= */
 .why-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:80px;align-items:start}
 .why-intro{position:sticky;top:110px}
@@ -333,6 +349,11 @@ a.ci-value:hover{color:var(--gold-light)}
 }
 .catalog-note strong{font-weight:750;color:var(--ink)}
 
+.browse-block{margin:0 0 28px}
+.browse-block .browse-label{
+  font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);
+  font-weight:800;margin-bottom:12px;
+}
 .filter-bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:40px}
 .filter-btn{
   padding:10px 19px;border-radius:999px;border:1px solid var(--line);background:#fff;
@@ -414,6 +435,9 @@ a.ci-value:hover{color:var(--gold-light)}
   .terms-fee{border-left:none;border-top:1px solid var(--line);padding-left:0;padding-top:22px;text-align:left}
   .feature-band-inner{grid-template-columns:1fr;gap:44px}
   .cta-inner{grid-template-columns:1fr;gap:44px}
+  .inquiry-cta{grid-template-columns:1fr;padding:28px}
+  .inquiry-cta-actions{justify-content:flex-start}
+  .landing-facts{grid-template-columns:1fr}
   .steps{grid-template-columns:repeat(2,1fr);gap:34px 0}
   .footer-top{grid-template-columns:1fr 1fr}
 }
@@ -494,6 +518,40 @@ a.ci-value:hover{color:var(--gold-light)}
 .article-body table{border-collapse:collapse;width:100%;font-size:14.5px}
 .article-body th,.article-body td{border:1px solid var(--line);padding:10px 12px;text-align:left}
 .article-body th{background:var(--sand);font-weight:600}
+
+.inquiry-cta-section{padding-top:0}
+.inquiry-cta{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:32px 36px;display:grid;grid-template-columns:1.5fr auto;gap:28px;
+  align-items:center;box-shadow:var(--shadow-sm);
+}
+.inquiry-cta h2,.inquiry-cta h3{font-size:22px;margin:0 0 10px}
+.inquiry-cta p{color:var(--muted);font-size:15px;line-height:1.7;margin:0;max-width:640px}
+.inquiry-cta-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.inquiry-cta .btn-ghost{
+  background:transparent;border:1px solid var(--line);color:var(--ink);
+}
+.inquiry-cta .btn-ghost:hover{border-color:var(--gold);color:var(--gold);background:#fff}
+
+.landing-copy{max-width:760px}
+.landing-copy p{color:var(--muted);font-size:16px;line-height:1.72;margin:0 0 16px}
+.landing-copy p:last-child{margin-bottom:0}
+.landing-facts{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px;
+}
+.landing-facts div{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:18px 20px;
+}
+.landing-facts dt{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:6px}
+.landing-facts dd{margin:0;font-size:14.5px;color:var(--ink-soft);line-height:1.55}
+.guide-list{display:grid;gap:12px;max-width:760px}
+.guide-list a{
+  display:block;background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:16px 20px;font-weight:650;color:var(--ink-soft);
+}
+.guide-list a:hover{border-color:var(--gold);color:var(--gold)}
+.guide-list span{display:block;font-weight:500;font-size:13.5px;color:var(--muted);margin-top:4px}
 
 .article-aside{position:sticky;top:110px}
 .aside-card{

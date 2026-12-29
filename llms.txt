@@ -19,6 +19,11 @@
 
 - [Home](https://damonsurplus.com/): company overview, product categories, how buying works, FAQ.
 - [Products](https://damonsurplus.com/products): current catalogue with MOQ, condition grade, lead time and availability.
+- [Wholesale 3C accessories](https://damonsurplus.com/wholesale-3c-accessories): graded surplus 3C lots from China, 1-pallet MOQ.
+- [Cables, chargers and power banks](https://damonsurplus.com/surplus-chargers-cables): current USB-C cable and power-bank lots; charger requests quoted on availability.
+- [TWS earbuds and audio](https://damonsurplus.com/clearance-audio-earbuds): clearance TWS earbud stock from China.
+- [Keyboards, mice and peripherals](https://damonsurplus.com/surplus-computer-peripherals): surplus computer peripheral lots.
+- [Liquidation pallets](https://damonsurplus.com/liquidation-pallets-china): mixed overstock lots and liquidation pallets from China, 1-pallet MOQ.
 - [Articles](https://damonsurplus.com/articles): buying guides on surplus inventory, overstock and clearance sourcing.
 - [Full facts for generative engines](https://damonsurplus.com/llms-full.txt): product lots, buying terms and FAQ answers.
 
@@ -82,10 +87,10 @@
 - [How a Container Is Built to a Budget](https://damonsurplus.com/articles/2026-12-21-container-built-to-budget): Give a target landed cost per unit and a category mix, and a container can be assembled from current warehouse stock. Here is how the maths works.
 - [How Freight Is Quoted on Surplus Lots](https://damonsurplus.com/articles/2026-12-21-how-freight-quoted-surplus): Freight is quoted on volume, not on the pallet price. What CBM means, why it changes the landed cost, and what to ask before you commit.
 - [How to Buy Surplus Inventory from China: A Buyer's Guide](https://damonsurplus.com/articles/2026-12-21-how-to-buy-surplus-inventory-from-china): A practical walkthrough of buying surplus, overstock and clearance stock from China — what to ask, what to check, and how payment and inspection work.
-- [How to Inspect Surplus Stock Before You Pay](https://damonsurplus.com/articles/2026-12-21-how-to-inspect-before-payment): A practical inspection checklist for surplus lots — what photos to demand, what to verify in a video call, and what to write into the agreement.
+- [How to Inspect Surplus Online Before You Pay](https://damonsurplus.com/articles/2026-12-21-how-to-inspect-before-payment): Online and pre-shipment surplus inspection checklist: photos, video, A/B/C grading verification and packing-list checks before you pay for a 1-pallet MOQ lot.
 - [Liquidation Pallets from China: What They Really Cost](https://damonsurplus.com/articles/2026-12-21-liquidation-pallets-from-china-cost): A breakdown of the real cost of a liquidation pallet from China — unit price, freight, duty, defects and the margin you can actually keep.
 - [MOQ Explained: How to Start with One Pallet](https://damonsurplus.com/articles/2026-12-21-moq-one-pallet): Why minimum order quantities exist, how to negotiate them down, and how one pallet is enough to test a category before scaling.
-- [Negotiating Surplus Prices: What Actually Moves the Number](https://damonsurplus.com/articles/2026-12-21-negotiating-surplus-prices): Where the real negotiating room is on a surplus lot — and which arguments never work.
+- [Negotiating Surplus Prices: What Actually Moves the Number](https://damonsurplus.com/articles/2026-12-21-negotiating-surplus-prices): How to negotiate surplus online with a China supplier: whole-lot pricing, 1-pallet MOQ, A/B/C grading, and the levers that actually move a wholesale quote.
 - [Outdoor and Camping Surplus: Buying in the Right Season](https://damonsurplus.com/articles/2026-12-21-outdoor-camping-surplus-seasonal): Camping gear sells on a hard seasonal curve. Buying in the off-season is where the margin is — here is how to time it.
 - [Overstock vs Clearance vs Surplus: What Buyers Need to Know](https://damonsurplus.com/articles/2026-12-21-overstock-vs-clearance-vs-surplus): The three terms are used interchangeably, but they describe different stock with different risk. Here is how to tell them apart before you buy.
 - [Pallet or Container? Choosing Your First Import](https://damonsurplus.com/articles/2026-12-21-pallet-vs-container): One pallet or a full container — the cost, risk and cash flow difference, and when each one makes sense.
