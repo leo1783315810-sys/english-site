@@ -1,8 +1,8 @@
 ---
-title: "How to Inspect Surplus Stock Before You Pay"
+title: "How to Inspect Surplus Online Before You Pay"
 date: "2026-12-21"
-excerpt: "A practical inspection checklist for surplus lots — what photos to demand, what to verify in a video call, and what to write into the agreement."
-keywords: "inspect surplus stock, pre-shipment inspection China, quality check wholesale, verify supplier China, inspection checklist"
+excerpt: "Online and pre-shipment surplus inspection checklist: photos, video, A/B/C grading verification and packing-list checks before you pay for a 1-pallet MOQ lot."
+keywords: "how to inspect surplus, inspect surplus online, pre-shipment inspection checklist, surplus A/B/C grading verification, 1 pallet MOQ inspection"
 order: 1
 ---
 

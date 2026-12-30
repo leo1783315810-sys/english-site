@@ -1,8 +1,8 @@
 ---
 title: "Negotiating Surplus Prices: What Actually Moves the Number"
 date: "2026-12-21"
-excerpt: "Where the real negotiating room is on a surplus lot — and which arguments never work."
-keywords: "negotiate surplus price, wholesale price negotiation China, discount bulk stock, surplus lot price, supplier negotiation"
+excerpt: "How to negotiate surplus online with a China supplier: whole-lot pricing, 1-pallet MOQ, A/B/C grading, and the levers that actually move a wholesale quote."
+keywords: "negotiate surplus online, how to negotiate surplus, surplus price negotiation, 1 pallet MOQ wholesale, A/B/C grading surplus China"
 order: 1
 ---
 

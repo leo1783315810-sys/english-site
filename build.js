@@ -210,6 +210,8 @@ const FOOTER = `
     <div class="footer-col">
       <h4>Services</h4>
       <a href="/products">Product catalogue</a>
+      <a href="/wholesale-3c-accessories">Wholesale 3C accessories</a>
+      <a href="/liquidation-pallets-china">Liquidation pallets</a>
       <a href="/articles">Buying guides</a>
       <a href="/#sourcing">China sourcing agency</a>
       <a href="/#sourcing">Inspection &amp; consolidation</a>
@@ -524,6 +526,83 @@ function catalogueLotProperties(p) {
   ].filter(Boolean);
 }
 
+function lotItemList(lots, pageUrl) {
+  return {
+    "@type": "ItemList",
+    numberOfItems: lots.length,
+    itemListElement: lots.map((p, idx) => {
+      const url = `${SITE}/products#${p.slug}`;
+      const description = catalogueLotDescription(p);
+      return {
+        "@type": "ListItem",
+        position: idx + 1,
+        name: p.title,
+        url,
+        description,
+        item: {
+          "@type": "Thing",
+          name: p.title,
+          description,
+          url,
+          additionalProperty: catalogueLotProperties(p),
+        },
+      };
+    }),
+  };
+}
+
+function faqPageJson(items) {
+  return {
+    "@type": "FAQPage",
+    mainEntity: items.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+}
+
+const CATEGORY_LANDINGS = [
+  { href: "/wholesale-3c-accessories", label: "Wholesale 3C accessories" },
+  { href: "/surplus-chargers-cables", label: "Cables, chargers &amp; power banks" },
+  { href: "/clearance-audio-earbuds", label: "TWS earbuds &amp; audio" },
+  { href: "/surplus-computer-peripherals", label: "Keyboards, mice &amp; peripherals" },
+  { href: "/liquidation-pallets-china", label: "Liquidation pallets" },
+];
+
+function browseCats(currentPath) {
+  return `<nav class="browse-cats" aria-label="Browse by category">
+${CATEGORY_LANDINGS.map(
+    (c) =>
+      `          <a href="${c.href}"${currentPath === c.href ? ' aria-current="page"' : ""}>${c.label}</a>`
+  ).join("\n")}
+        </nav>`;
+}
+
+function inquiryCta({ heading, body }) {
+  return `      <div class="inquiry-cta">
+        <div>
+          <h2>${heading}</h2>
+          <p>${body}</p>
+        </div>
+        <div class="inquiry-cta-actions">
+          <a class="btn btn-dark" href="/#contact">Request this week's stock list<span class="arrow">→</span></a>
+          <a class="btn btn-ghost" href="https://wa.me/8618676765341" target="_blank" rel="noopener">WhatsApp +86 186 7676 5341</a>
+        </div>
+      </div>`;
+}
+
+function faqHtml(items) {
+  return items
+    .map(
+      (f, i) => `        <details class="faq-item"${i === 0 ? " open" : ""}>
+          <summary>${esc(f.q)}</summary>
+          <p>${esc(f.a)}</p>
+        </details>`
+    )
+    .join("\n");
+}
+
 const productJsonLd = jsonLd({
   "@context": "https://schema.org",
   "@graph": [
@@ -532,34 +611,13 @@ const productJsonLd = jsonLd({
     {
       "@type": "CollectionPage",
       "@id": `${SITE}/products#collection`,
-      name: "Product catalogue",
+      name: "Surplus stock catalogue",
       url: `${SITE}/products`,
       description:
-        "Current surplus, overstock and clearance stock available from China. Graded A/B/C, MOQ from one pallet, prices quoted per lot after inspection.",
+        "Graded surplus 3C accessories and overstock lots from Shenzhen, China. Current wholesale stock catalogue, 1-pallet MOQ and A/B/C grading for importers.",
       isPartOf: { "@id": `${SITE}/#website` },
       about: { "@id": `${SITE}/#organization` },
-      mainEntity: {
-        "@type": "ItemList",
-        numberOfItems: products.length,
-        itemListElement: products.map((p, idx) => {
-          const url = `${SITE}/products#${p.slug}`;
-          const description = catalogueLotDescription(p);
-          return {
-            "@type": "ListItem",
-            position: idx + 1,
-            name: p.title,
-            url,
-            description,
-            item: {
-              "@type": "Thing",
-              name: p.title,
-              description,
-              url,
-              additionalProperty: catalogueLotProperties(p),
-            },
-          };
-        }),
-      },
+      mainEntity: lotItemList(products, `${SITE}/products`),
     },
     {
       "@type": "BreadcrumbList",
@@ -572,10 +630,10 @@ const productJsonLd = jsonLd({
 });
 
 const productsPage = `${head({
-  title: `Product Catalogue | ${BRAND}`,
-  desc: "Current surplus, overstock and clearance stock available from China. Graded A/B/C, MOQ from one pallet, prices quoted per lot after inspection.",
+  title: `Surplus Stock Catalogue & Wholesale 3C List | ${BRAND}`,
+  desc: "Graded surplus 3C accessories and overstock lots from Shenzhen, China. Current wholesale stock catalogue, 1-pallet MOQ and A/B/C grading for importers.",
   keywords:
-    "surplus inventory catalogue, overstock lots China, clearance stock wholesale, liquidation pallets China, graded surplus products",
+    "catalogue surplus, surplus stock catalogue, wholesale 3C accessories list, overstock lots China, clearance stock wholesale, liquidation pallets China, graded surplus products",
   canonical: `${SITE}/products`,
   jsonld: productJsonLd,
   ogType: "website",
@@ -589,8 +647,8 @@ ${NAV}
   <section class="page-hero">
     <div class="wrap">
       <p class="crumb"><a href="/">Home</a> / Catalogue</p>
-      <h1>Product catalogue</h1>
-      <p>Current lots from our warehouse and partner factories. Every lot is graded, photographed and inspected before dispatch. Prices are quoted per lot after inspection — not published, because condition sets the price.</p>
+      <h1>Surplus stock catalogue</h1>
+      <p>Current wholesale lots from Shenzhen and partner factories in China. Every lot is graded A/B/C or Mixed, photographed and inspected before dispatch. MOQ from 1 pallet. Prices are quoted per lot after inspection — not published, because condition sets the price.</p>
     </div>
   </section>
 
@@ -599,6 +657,11 @@ ${NAV}
 
       <div class="catalog-note">
         <strong>How pricing works:</strong> unit cost depends on grading, quantity and packing. Send us the items you want and we return a quote with photos, grading report and cost per sellable unit.
+      </div>
+
+      <div class="browse-block">
+        <p class="browse-label">Browse by category</p>
+        ${browseCats("/products")}
       </div>
 
       <div class="filter-bar" id="filterBar" role="toolbar" aria-label="Filter catalogue by category">
@@ -709,6 +772,339 @@ ${WA}
 
 fs.writeFileSync(path.join(root, "products.html"), productsPage, "utf8");
 
+// ---------- category landing pages ----------
+
+function lotsBySlug(slugs) {
+  const wanted = new Set(slugs);
+  return products.filter((p) => wanted.has(p.slug));
+}
+
+function guidesBySlug(slugs) {
+  return slugs.map((slug) => posts.find((p) => p.slug === slug)).filter(Boolean);
+}
+
+const CATEGORY_PAGES = [
+  {
+    file: "wholesale-3c-accessories.html",
+    path: "/wholesale-3c-accessories",
+    title: `Wholesale Surplus 3C Accessories from China | ${BRAND}`,
+    desc: "Wholesale surplus 3C accessories from China: keyboards, mice, cables, chargers, earbuds and power banks. Graded A/B/C, 1-pallet MOQ, inspected before dispatch.",
+    keywords:
+      "wholesale 3C accessories China, surplus 3C accessories, wholesale cables chargers earbuds, 3C overstock lots, China surplus electronics",
+    h1: "Wholesale Surplus 3C Accessories from China",
+    crumb: "Wholesale 3C accessories",
+    lead: "Keyboards, mice, cables, chargers, earbuds and power banks — graded surplus 3C lots for importers buying from Shenzhen and the wider China supply base.",
+    intro: [
+      "Wholesale buyers typically source 3C accessories because the units are compact, easy to ship and turn over quickly in retail and marketplace channels. Current published lots in this category include wireless keyboard and mouse combos, USB-C cables, power banks and TWS earbuds.",
+      "Every lot is graded A, B, C or Mixed, with photos and a pre-dispatch inspection so you can verify packaging, function and the grade split before you pay. The minimum order is 1 pallet. Mixed pallets can be assembled from current warehouse stock.",
+      "Payment is 100% before dispatch. We do not offer credit terms, letters of credit, open account or payment against documents. Quotes include the grade split, MOQ, lead time and cost per sellable unit.",
+    ],
+    lots: products.filter((p) => p.category === "3C Accessories"),
+    guides: [
+      "2026-12-21-wholesale-3c-accessories-china",
+      "2026-12-28-sourcing-battery-powered-surplus-electronics-china",
+      "2026-12-21-abc-grading-explained",
+      "2026-12-21-how-to-inspect-before-payment",
+    ],
+    faqs: [
+      {
+        q: "What 3C accessory lots can I buy wholesale from China?",
+        a: "Current published 3C lots include a wireless keyboard and mouse combo, a USB-C cable assortment, 20,000mAh power banks and TWS earbuds. Availability, grade and lead time are listed on each lot. If you need a model that is not in the catalogue, we can quote a sourcing request.",
+      },
+      {
+        q: "What is the MOQ for wholesale 3C accessories?",
+        a: "The company minimum order is 1 pallet. Individual lots also list a piece or set MOQ. Mixed 3C pallets can be assembled from current warehouse stock to a target landed cost per unit.",
+      },
+      {
+        q: "How are surplus 3C accessories graded and paid for?",
+        a: "Lots are graded A, B, C or Mixed and inspected before dispatch. Grade A is retail-ready and tested; Grade B is functional with packaging or cosmetic marks; Grade C is sold as seen. Payment is 100% before dispatch after you approve the inspected lot.",
+      },
+    ],
+  },
+  {
+    file: "surplus-chargers-cables.html",
+    path: "/surplus-chargers-cables",
+    title: `Surplus USB-C Cables, Chargers & Power Banks | ${BRAND}`,
+    desc: "Surplus USB-C cables and power banks from China, plus charger lots quoted on request. Graded A/B/C, 1-pallet MOQ, inspected before 100% payment and dispatch.",
+    keywords:
+      "surplus USB-C cables wholesale, GaN charger surplus China, power bank wholesale China, clearance charging accessories, overstock cables",
+    h1: "Surplus USB-C Cables, GaN Chargers & Power Banks Wholesale",
+    crumb: "Cables, chargers & power banks",
+    lead: "Charging accessories move quickly in wholesale channels. This page lists the current cable and power-bank lots, and explains how charger requests are quoted.",
+    intro: [
+      "Buyers typically source USB-C cables, wall and GaN chargers, and power banks as compact surplus lots. The published catalogue currently lists a Grade A USB-C cable assortment and Grade B 20,000mAh power banks. A dedicated GaN charger lot is not published in the current stock list.",
+      "If you need chargers, send the plug type, wattage and destination market. We will quote current warehouse availability or a sourcing option. Every quoted lot is graded A/B/C or Mixed and inspected before dispatch. MOQ starts from 1 pallet.",
+      "Power banks contain lithium cells, so quotes should confirm grade, test status and shipping documents before payment. Payment is 100% before dispatch, with no credit, LC, open account or CAD.",
+    ],
+    lots: lotsBySlug(["usb-c-cable-assortment", "power-bank-20000mah"]),
+    guides: [
+      "2026-12-21-wholesale-3c-accessories-china",
+      "2026-12-28-sourcing-battery-powered-surplus-electronics-china",
+      "2026-12-25-calculate-landed-cost-surplus-pallets-china",
+    ],
+    faqs: [
+      {
+        q: "Do you currently list surplus USB-C cables and power banks?",
+        a: "Yes. The current catalogue includes a Grade A USB-C cable assortment and Grade B 20,000mAh power banks. Check each lot for MOQ, status and lead time, then request a quote with photos and the grade split.",
+      },
+      {
+        q: "Can I buy surplus GaN or wall chargers if they are not listed?",
+        a: "A dedicated charger lot is not in the published catalogue today. Send the plug type, wattage and quantity you need. We will confirm current warehouse stock or quote a sourcing request. The agency fee for sourcing outside our own stock is 5-10% of order value, or a flat fee from USD 200.",
+      },
+      {
+        q: "What should I check before paying for surplus power banks?",
+        a: "Confirm the grade, whether units were charge-tested, and that lithium battery shipping documents can be arranged. MOQ starts from 1 pallet. You approve the inspected lot, pay 100% before dispatch, and the lot ships the next working day.",
+      },
+    ],
+  },
+  {
+    file: "clearance-audio-earbuds.html",
+    path: "/clearance-audio-earbuds",
+    title: `Clearance TWS Earbuds & Bluetooth Audio Stock | ${BRAND}`,
+    desc: "Clearance TWS earbuds and Bluetooth audio stock from China. Grade B lots tested for pairing and charging, 1-pallet MOQ, inspected before dispatch.",
+    keywords:
+      "clearance TWS earbuds wholesale, surplus Bluetooth earbuds China, wholesale audio stock, clearance earphones China, TWS overstock lots",
+    h1: "Clearance TWS Earbuds & Bluetooth Audio Stock from China",
+    crumb: "TWS earbuds & audio",
+    lead: "True wireless earbuds and related Bluetooth audio are high-turnover clearance items. Current published stock is a Grade B TWS earbud lot, quoted after inspection.",
+    intro: [
+      "Buyers typically source TWS earbuds and Bluetooth audio as compact clearance lots for retail, marketplace and bundle sales. The current published audio lot is TWS earbuds with charging case, mixed models, tested for pairing and charging, Grade B, status on request.",
+      "Bluetooth speakers and other audio SKUs are not in the published catalogue today. Send the models you need and we will confirm availability or quote a sourcing request. Every quoted lot is graded A/B/C or Mixed, photographed and inspected before dispatch.",
+      "MOQ starts from 1 pallet. Payment is 100% before dispatch. Because earbuds contain small lithium cells, confirm pairing, charging and battery condition on the inspection report before you approve the lot.",
+    ],
+    lots: lotsBySlug(["tws-earbuds"]),
+    guides: [
+      "2026-12-28-sourcing-battery-powered-surplus-electronics-china",
+      "2026-12-21-wholesale-3c-accessories-china",
+      "2026-12-21-how-to-inspect-before-payment",
+    ],
+    faqs: [
+      {
+        q: "What clearance audio stock is listed right now?",
+        a: "The current published lot is TWS earbuds with charging case, mixed models, Grade B, tested for pairing and charging, status on request, lead time 10-14 days. Ask for photos and the grade split before you commit.",
+      },
+      {
+        q: "How do you inspect surplus TWS earbuds before dispatch?",
+        a: "Earbud lots are graded A, B, C or Mixed. Inspection covers pairing, charging in the case and visible defects. You receive photos and a grading report, approve the lot, then pay 100% before dispatch.",
+      },
+      {
+        q: "What is the MOQ for clearance earbuds from China?",
+        a: "The company minimum order is 1 pallet. The current TWS earbud lot also lists a 200 pcs MOQ. Mixed pallets can include earbuds with other current warehouse stock if you want to test more than one category.",
+      },
+    ],
+  },
+  {
+    file: "surplus-computer-peripherals.html",
+    path: "/surplus-computer-peripherals",
+    title: `Surplus Keyboards, Mice & Computer Peripherals | ${BRAND}`,
+    desc: "Surplus wireless keyboards, mice and computer peripherals from China. Grade A retail-ready lots, 1-pallet MOQ, inspected before payment and dispatch.",
+    keywords:
+      "surplus keyboards wholesale, wholesale mice China, computer peripherals surplus, wireless keyboard mouse lot, overstock peripherals",
+    h1: "Surplus Keyboards, Mice & Computer Peripherals Wholesale",
+    crumb: "Keyboards, mice & peripherals",
+    lead: "Keyboards and mice are steady wholesale peripherals. The current published lot is a Grade A wireless keyboard and mouse combo with retail packaging intact.",
+    intro: [
+      "Buyers typically source keyboards, mice and related computer peripherals as retail-ready surplus or overstock. The current published lot is a branded 2.4G wireless keyboard and mouse combo, Grade A, retail packaging intact, tested, in stock, with a 7-10 day lead time.",
+      "Other peripheral SKUs can be quoted on request if they are not in the published list. Every lot is graded A/B/C or Mixed and inspected before dispatch. Packaging condition matters: a Grade A retail box sells differently from a poly-bagged unit.",
+      "MOQ starts from 1 pallet. The current combo lot lists a 500 pcs MOQ. Payment is 100% before dispatch after you approve the inspected lot. No credit terms, letters of credit, open account or CAD.",
+    ],
+    lots: lotsBySlug(["wireless-keyboard-mouse-combo"]),
+    guides: [
+      "2026-12-21-wholesale-3c-accessories-china",
+      "2026-12-21-best-surplus-categories-small-retailers",
+      "2026-12-21-surplus-inventory-amazon-fba",
+    ],
+    faqs: [
+      {
+        q: "What surplus computer peripherals are listed now?",
+        a: "The current published lot is a wireless keyboard and mouse combo, Grade A, retail packaging intact, tested, MOQ 500 pcs, in stock, lead time 7-10 days. Request photos and a grading report with the quote.",
+      },
+      {
+        q: "Why does packaging grade matter on keyboard and mouse lots?",
+        a: "Grade A retail packaging can be resold as new. The same unit in damaged packaging or a poly bag is typically Grade B and sells at a different price. Every quote includes the grade split and the defects found.",
+      },
+      {
+        q: "What are the MOQ and payment terms for surplus peripherals?",
+        a: "Company MOQ is 1 pallet. Payment is 100% before dispatch. You approve the inspected lot, pay in full, and it ships the next working day. We do not offer credit, LC, open account or CAD.",
+      },
+    ],
+  },
+  {
+    file: "liquidation-pallets-china.html",
+    path: "/liquidation-pallets-china",
+    title: `Liquidation Pallets from China | 1-Pallet MOQ | ${BRAND}`,
+    desc: "Liquidation pallets and mixed overstock lots from China. Start from 1 pallet, A/B/C or Mixed grading, inspected before 100% payment and dispatch.",
+    keywords:
+      "liquidation pallets China, mixed overstock lots, 1 pallet MOQ surplus, wholesale liquidation stock China, mixed grade pallets",
+    h1: "Liquidation Pallets & Mixed Overstock Lots from China",
+    crumb: "Liquidation pallets",
+    lead: "Start with one pallet. Mixed lots, container mixes and e-commerce return pallets are graded, inspected and quoted after you see the actual stock.",
+    intro: [
+      "Buyers typically source liquidation pallets and mixed overstock lots to test a category, fill a container, or buy returns at a lower grade. Current published mixed lots include an assorted pallet built to budget, a 40HQ container mix, and an untested e-commerce returns lot sold by the pallet.",
+      "Pallet lots start at 1 pallet. The 40HQ container mix is quoted per container. Mixed pallets can be assembled from current warehouse stock to a target landed cost per unit. Every lot is graded A/B/C or Mixed, photographed and inspected before dispatch.",
+      "Payment is 100% before dispatch. We do not offer credit terms, letters of credit, open account or payment against documents. Price the lot on sellable units after grading, not on the raw piece count.",
+    ],
+    lots: products.filter((p) => p.category === "Mixed Lots"),
+    guides: [
+      "2026-12-21-liquidation-pallets-from-china-cost",
+      "2026-12-21-moq-one-pallet",
+      "2026-12-25-calculate-landed-cost-surplus-pallets-china",
+      "2026-12-21-pallet-vs-container",
+    ],
+    faqs: [
+      {
+        q: "What is the MOQ for liquidation pallets from China?",
+        a: "The minimum order is 1 pallet. Mixed pallets can be assembled from current warehouse stock. A full 40HQ container mix is quoted separately and starts at 1 container.",
+      },
+      {
+        q: "How are mixed and returns pallets graded?",
+        a: "Lots are graded A, B, C or Mixed. Grade C e-commerce returns are sold as seen and untested. Every quote includes the grade split, photos of the actual lot and a pre-dispatch inspection.",
+      },
+      {
+        q: "How do payment and inspection work on a liquidation pallet?",
+        a: "You review photos and the grading report, approve the inspected lot, pay 100% before dispatch, and the lot ships the next working day. Freight is quoted separately after payment clears.",
+      },
+    ],
+  },
+];
+
+CATEGORY_PAGES.forEach((page) => {
+  const canonical = `${SITE}${page.path}`;
+  const relatedGuides = guidesBySlug(page.guides);
+  const pageJson = jsonLd({
+    "@context": "https://schema.org",
+    "@graph": [
+      ORG_JSONLD,
+      WEBSITE_JSONLD,
+      {
+        "@type": "CollectionPage",
+        "@id": `${canonical}#collection`,
+        name: page.h1,
+        url: canonical,
+        description: page.desc,
+        isPartOf: { "@id": `${SITE}/#website` },
+        about: { "@id": `${SITE}/#organization` },
+        mainEntity: lotItemList(page.lots, canonical),
+      },
+      faqPageJson(page.faqs),
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+          { "@type": "ListItem", position: 2, name: "Catalogue", item: `${SITE}/products` },
+          { "@type": "ListItem", position: 3, name: page.crumb, item: canonical },
+        ],
+      },
+    ],
+  });
+
+  const html = `${head({
+    title: page.title,
+    desc: page.desc,
+    keywords: page.keywords,
+    canonical,
+    jsonld: pageJson,
+    ogType: "website",
+  })}
+<body>
+
+${NAV}
+
+<main>
+
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="crumb"><a href="/">Home</a> / <a href="/products">Catalogue</a> / ${esc(page.crumb)}</p>
+      <h1>${esc(page.h1)}</h1>
+      <p>${esc(page.lead)}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="browse-block">
+        <p class="browse-label">Browse by category</p>
+        ${browseCats(page.path)}
+      </div>
+      <div class="landing-copy">
+${page.intro.map((para) => `        <p>${esc(para)}</p>`).join("\n")}
+      </div>
+      <dl class="landing-facts">
+        <div><dt>MOQ</dt><dd>From 1 pallet. Mixed pallets can be assembled from current warehouse stock.</dd></div>
+        <div><dt>Grading</dt><dd>A / B / C / Mixed, with photos and pre-dispatch inspection.</dd></div>
+        <div><dt>Payment</dt><dd>100% before dispatch. No credit, LC, open account or CAD.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Current lots</p>
+        <h2>Matching stock in the catalogue</h2>
+        <p class="section-sub">These lots are pulled from the current published stock list. Prices are quoted per lot after inspection.</p>
+      </div>
+      <div class="prod-grid">
+${page.lots.map(productCard).join("\n")}
+      </div>
+      <div class="cat-foot">
+        <a href="/products" class="btn btn-dark">View all lots<span class="arrow">→</span></a>
+        <p>${page.lots.length} matching lot${page.lots.length === 1 ? "" : "s"} · graded A/B/C · MOQ from one pallet</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Buyer questions</p>
+        <h2>FAQ</h2>
+      </div>
+      <div class="faq-list">
+${faqHtml(page.faqs)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Buying guides</p>
+        <h2>Read before you request a quote</h2>
+      </div>
+      <div class="guide-list">
+${relatedGuides
+  .map(
+    (g) => `        <a href="/articles/${g.slug}">${esc(g.title)}<span>${esc(g.excerpt)}</span></a>`
+  )
+  .join("\n")}
+      </div>
+    </div>
+  </section>
+
+  <section class="section inquiry-cta-section">
+    <div class="wrap">
+${inquiryCta({
+  heading: "Request this week's graded surplus stock list",
+  body: "Tell us the category, destination port and target quantity. We reply with current lots, grading and photos. WhatsApp / WeChat +86 186 7676 5341.",
+})}
+    </div>
+  </section>
+
+</main>
+
+${FOOTER}
+
+<script src="/assets/main.js"></script>
+${QR}
+${WA}
+</body>
+</html>
+`;
+
+  fs.writeFileSync(path.join(root, page.file), html, "utf8");
+});
+
 // ---------- article pages ----------
 
 const outDir = path.join(root, "articles");
@@ -789,6 +1185,15 @@ ${p.html}
           <a class="btn btn-ghost" href="/#contact">Request a quote</a>
         </div>
       </aside>
+    </div>
+  </section>
+
+  <section class="section inquiry-cta-section">
+    <div class="wrap">
+${inquiryCta({
+  heading: "Request this week's graded surplus stock list",
+  body: "Send the category and destination port you buy for. We reply with current lots, A/B/C grading and photos. MOQ from 1 pallet. WhatsApp / WeChat +86 186 7676 5341.",
+})}
     </div>
   </section>
 
@@ -955,6 +1360,7 @@ const urls = [
   { loc: `${SITE}/`, pri: "1.0", lastmod: latestPostDate },
   { loc: `${SITE}/products`, pri: "0.9", lastmod: TODAY },
   { loc: `${SITE}/articles`, pri: "0.9", lastmod: latestPostDate },
+  ...CATEGORY_PAGES.map((page) => ({ loc: `${SITE}${page.path}`, pri: "0.85", lastmod: TODAY })),
   ...posts.map((p) => ({ loc: p.url, pri: "0.8", lastmod: p.date })),
 ];
 
@@ -1037,6 +1443,11 @@ const llms = `# Surplus Inventory China
 
 - [Home](${SITE}/): company overview, product categories, how buying works, FAQ.
 - [Products](${SITE}/products): current catalogue with MOQ, condition grade, lead time and availability.
+- [Wholesale 3C accessories](${SITE}/wholesale-3c-accessories): graded surplus 3C lots from China, 1-pallet MOQ.
+- [Cables, chargers and power banks](${SITE}/surplus-chargers-cables): current USB-C cable and power-bank lots; charger requests quoted on availability.
+- [TWS earbuds and audio](${SITE}/clearance-audio-earbuds): clearance TWS earbud stock from China.
+- [Keyboards, mice and peripherals](${SITE}/surplus-computer-peripherals): surplus computer peripheral lots.
+- [Liquidation pallets](${SITE}/liquidation-pallets-china): mixed overstock lots and liquidation pallets from China, 1-pallet MOQ.
 - [Articles](${SITE}/articles): buying guides on surplus inventory, overstock and clearance sourcing.
 - [Full facts for generative engines](${SITE}/llms-full.txt): product lots, buying terms and FAQ answers.
 
@@ -1088,6 +1499,10 @@ const llmsFull = `# Surplus Inventory China — full facts
 - Mixed pallets: assembled from current warehouse stock to a target landed cost per unit
 - Agency fee: 5-10% of order value, or a flat project fee from USD 200
 - Quote turnaround: within 48 hours, usually one business day
+
+## Category landing pages
+
+${CATEGORY_PAGES.map((page) => `- [${page.h1}](${SITE}${page.path}): ${page.desc}`).join("\n")}
 
 ## FAQ
 
